@@ -7,7 +7,7 @@ import { merge, mesh } from "topojson-client";
 import type { MultiLineString } from "geojson";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import world from "world-atlas/countries-110m.json";
-import { ImageIcon, X } from "lucide-react";
+import { ImageIcon, Minus, Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { cities, routes, visitedCountries, type City } from "@/content/travel";
 
@@ -33,14 +33,17 @@ const SPIN = 0.006; // degrees per millisecond: a turn a minute
 const TILT = -18; // looks slightly down on the north, where most cities are
 const OPEN_DELAY = 140; // hover intent before a card opens
 const CLOSE_DELAY = 220; // grace to move from a pin onto its card
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 8;
 const CARD_HALF = 184; // half the card's width plus a margin, to keep it inside
 
 type Placement = "above" | "below";
 
 /**
  * A globe that turns slowly on its own: visited countries shaded, flown routes
- * as faint arcs, the far side showing through. Drag to spin it. Hovering a pin
- * opens a card with that city's photos.
+ * as faint arcs, the far side showing through. Drag to spin it; zoom in with
+ * the buttons, a pinch, or ctrl/⌘ and scroll, to pull close clusters of pins
+ * apart. Hovering a pin opens a card with that city's photos.
  */
 export function TravelGlobe() {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -51,6 +54,7 @@ export function TravelGlobe() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [shownId, setShownId] = useState<string | null>(null);
   const [placement, setPlacement] = useState<Placement>("below");
+  const [zoomLevel, setZoomLevel] = useState(MIN_ZOOM);
 
   // Everything the frame loop reads lives in a ref, so turning never re-renders.
   const state = useRef({
@@ -66,6 +70,8 @@ export function TravelGlobe() {
     size: 0,
     positions: new Map<string, { x: number; y: number; visible: boolean }>(),
     reduced: false,
+    zoom: MIN_ZOOM,
+    zoomTarget: MIN_ZOOM,
   });
   const timers = useRef<{ open?: number; close?: number }>({});
 
@@ -101,6 +107,14 @@ export function TravelGlobe() {
     window.clearTimeout(timers.current.close);
     timers.current.close = window.setTimeout(close, CLOSE_DELAY);
   };
+
+  /** Zoom toward the middle of the globe, within MIN_ZOOM–MAX_ZOOM. */
+  const zoomTo = useCallback((value: number) => {
+    const next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, value));
+    state.current.zoomTarget = next;
+    if (state.current.reduced) state.current.zoom = next;
+    setZoomLevel(next);
+  }, []);
 
   // Escape or a press elsewhere closes the card.
   useEffect(() => {
@@ -152,7 +166,7 @@ export function TravelGlobe() {
 
     const place = (projection: GeoProjection) => {
       const r = s.size / 2 - 2;
-      projection.scale(r).translate([s.size / 2, s.size / 2]);
+      projection.scale(r * s.zoom).translate([s.size / 2, s.size / 2]);
     };
 
     function draw() {
@@ -169,9 +183,15 @@ export function TravelGlobe() {
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, size, size);
+      // Zoomed in, the globe is seen through a round window the size it has at rest.
+      const R = r * s.zoom;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(c, c, r, 0, Math.PI * 2);
+      ctx.clip();
 
       // Ocean: lit from the upper left.
-      const ocean = ctx.createRadialGradient(c - r * 0.4, c - r * 0.45, r * 0.1, c, c, r);
+      const ocean = ctx.createRadialGradient(c - R * 0.4, c - R * 0.45, R * 0.1, c, c, R);
       ocean.addColorStop(0, "hsl(42 30% 98%)");
       ocean.addColorStop(1, "hsl(38 20% 90%)");
       ctx.beginPath();
@@ -179,8 +199,8 @@ export function TravelGlobe() {
       ctx.fillStyle = ocean;
       ctx.fill();
 
-      // Far side, faint.
-      ctx.globalAlpha = 0.06;
+      // Far side, faint, only while the whole globe is in view.
+      ctx.globalAlpha = s.zoom < 1.05 ? 0.06 : 0;
       ctx.fillStyle = "hsl(30 20% 35%)";
       ctx.beginPath();
       backPath(otherLand);
@@ -232,7 +252,7 @@ export function TravelGlobe() {
       ctx.globalAlpha = 1;
 
       // Shade toward the rim so it reads as round.
-      const shade = ctx.createRadialGradient(c - r * 0.35, c - r * 0.4, r * 0.2, c, c, r * 1.02);
+      const shade = ctx.createRadialGradient(c - R * 0.35, c - R * 0.4, R * 0.2, c, c, R * 1.02);
       shade.addColorStop(0, "rgb(255 255 255 / 0.18)");
       shade.addColorStop(0.55, "rgb(255 255 255 / 0)");
       shade.addColorStop(1, "rgb(70 52 25 / 0.2)");
@@ -240,6 +260,19 @@ export function TravelGlobe() {
       frontPath({ type: "Sphere" });
       ctx.fillStyle = shade;
       ctx.fill();
+      ctx.restore();
+      // The window's edge, shaded inward once the globe overflows it.
+      if (s.zoom > 1.02) {
+        const rim = ctx.createRadialGradient(c, c, r * 0.72, c, c, r);
+        rim.addColorStop(0, "rgb(70 52 25 / 0)");
+        rim.addColorStop(1, `rgb(70 52 25 / ${Math.min(0.18, (s.zoom - 1) * 0.3).toFixed(3)})`);
+        ctx.beginPath();
+        ctx.arc(c, c, r, 0, Math.PI * 2);
+        ctx.fillStyle = rim;
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(c, c, r, 0, Math.PI * 2);
       ctx.strokeStyle = "hsl(36 18% 78%)";
       ctx.lineWidth = 0.8;
       ctx.stroke();
@@ -250,7 +283,9 @@ export function TravelGlobe() {
         const el = pinRefs.current.get(city.id);
         const [x, y] = front([city.lon, city.lat]) ?? [0, 0];
         const angle = geoDistance([city.lon, city.lat], center);
-        const fade = Math.max(0, Math.min(1, (Math.PI / 2 - angle) / 0.22));
+        // Fade out past the globe's edge, and past the window's edge when zoomed in.
+        const edge = (r - Math.hypot(x - c, y - c)) / 14;
+        const fade = Math.max(0, Math.min(1, (Math.PI / 2 - angle) / 0.22, edge));
         const visible = fade > 0.05;
         s.positions.set(city.id, { x, y, visible });
         if (!el) continue;
@@ -292,12 +327,14 @@ export function TravelGlobe() {
       } else if (!s.dragging) {
         // Ease the spin back in after a pause; stop while someone is looking.
         const still = s.reduced || s.hovering || s.focused || s.openId;
-        const target = still ? 0 : SPIN;
+        const target = still ? 0 : SPIN / s.zoom;
         s.speed += (target - s.speed) * Math.min(1, dt / 600);
         s.lambda += (s.speed + s.velocity) * dt;
         s.velocity *= Math.pow(0.94, dt / 16);
         if (Math.abs(s.velocity) < 0.0005) s.velocity = 0;
       }
+      s.zoom += (s.zoomTarget - s.zoom) * Math.min(1, dt / 110);
+      if (Math.abs(s.zoomTarget - s.zoom) < 0.001) s.zoom = s.zoomTarget;
       draw();
       frame = requestAnimationFrame(tick);
     };
@@ -327,7 +364,7 @@ export function TravelGlobe() {
     };
   }, []);
 
-  // Drag to spin, with a little momentum on release.
+  // Drag to spin, with a little momentum on release; pinch with two fingers to zoom.
   useEffect(() => {
     const wrap = wrapRef.current;
     if (!wrap) return;
@@ -335,39 +372,67 @@ export function TravelGlobe() {
     let lastX = 0;
     let lastY = 0;
     let lastT = 0;
-    let pointer = -1;
+    const pointers = new Map<number, { x: number; y: number }>();
+    let pinch: { distance: number; zoom: number } | null = null;
+    const spread = () => {
+      const [a, b] = [...pointers.values()];
+      return Math.hypot(a.x - b.x, a.y - b.y) || 1;
+    };
 
     const down = (event: PointerEvent) => {
       if ((event.target as Element).closest("button, [role=dialog]")) return;
-      pointer = event.pointerId;
-      wrap.setPointerCapture(pointer);
-      s.dragging = true;
+      wrap.setPointerCapture(event.pointerId);
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       s.tween = null;
       s.velocity = 0;
+      if (pointers.size === 2) {
+        s.dragging = false;
+        pinch = { distance: spread(), zoom: s.zoomTarget };
+        return;
+      }
+      s.dragging = true;
       lastX = event.clientX;
       lastY = event.clientY;
       lastT = event.timeStamp;
       wrap.dataset.dragging = "true";
     };
     const move = (event: PointerEvent) => {
-      if (!s.dragging || event.pointerId !== pointer) return;
-      const r = s.size / 2 || 1;
+      if (!pointers.has(event.pointerId)) return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pinch && pointers.size >= 2) {
+        zoomTo((pinch.zoom * spread()) / pinch.distance);
+        return;
+      }
+      if (!s.dragging) return;
+      // Slower when zoomed in, so the map stays under the pointer.
+      const r = (s.size / 2 || 1) * s.zoom;
       const dx = ((event.clientX - lastX) / r) * (180 / Math.PI) * 0.9;
       const dy = ((event.clientY - lastY) / r) * (180 / Math.PI) * 0.9;
       const dt = Math.max(1, event.timeStamp - lastT);
       s.lambda += dx;
-      s.phi = Math.max(-60, Math.min(60, s.phi - dy));
+      s.phi = Math.max(-80, Math.min(80, s.phi - dy));
       s.velocity = dx / dt;
       lastX = event.clientX;
       lastY = event.clientY;
       lastT = event.timeStamp;
     };
     const up = (event: PointerEvent) => {
-      if (event.pointerId !== pointer) return;
+      if (!pointers.delete(event.pointerId)) return;
+      if (pinch) {
+        if (pointers.size < 2) pinch = null;
+        s.velocity = 0;
+        return;
+      }
       s.dragging = false;
-      pointer = -1;
       delete wrap.dataset.dragging;
       if (event.timeStamp - lastT > 80) s.velocity = 0;
+    };
+    // A trackpad pinch arrives as a wheel event with ctrlKey; so does ctrl/⌘ + scroll.
+    // A plain scroll is left alone, so the page still scrolls past the globe.
+    const wheel = (event: WheelEvent) => {
+      if (!event.ctrlKey && !event.metaKey) return;
+      event.preventDefault();
+      zoomTo(s.zoomTarget * Math.exp(-event.deltaY * 0.01));
     };
     const enter = (event: PointerEvent) => {
       if (event.pointerType === "mouse") s.hovering = true;
@@ -382,7 +447,9 @@ export function TravelGlobe() {
     wrap.addEventListener("pointercancel", up);
     wrap.addEventListener("pointerenter", enter);
     wrap.addEventListener("pointerleave", leave);
+    wrap.addEventListener("wheel", wheel, { passive: false });
     return () => {
+      wrap.removeEventListener("wheel", wheel);
       wrap.removeEventListener("pointerdown", down);
       wrap.removeEventListener("pointermove", move);
       wrap.removeEventListener("pointerup", up);
@@ -390,7 +457,7 @@ export function TravelGlobe() {
       wrap.removeEventListener("pointerenter", enter);
       wrap.removeEventListener("pointerleave", leave);
     };
-  }, []);
+  }, [zoomTo]);
 
   const shown = shownId ? byId.get(shownId) : null;
   const countryCount = new Set(cities.map((city) => city.country)).size;
@@ -446,6 +513,15 @@ export function TravelGlobe() {
               </button>
             );
           })}
+
+          <div className="absolute right-1 bottom-1 z-10 flex flex-col gap-1">
+            <ZoomButton label="Zoom in" disabled={zoomLevel >= MAX_ZOOM} onClick={() => zoomTo(zoomLevel * 1.6)}>
+              <Plus className="size-4" aria-hidden="true" />
+            </ZoomButton>
+            <ZoomButton label="Zoom out" disabled={zoomLevel <= MIN_ZOOM} onClick={() => zoomTo(zoomLevel / 1.6)}>
+              <Minus className="size-4" aria-hidden="true" />
+            </ZoomButton>
+          </div>
 
           <div ref={anchorRef} className="pointer-events-none absolute top-0 left-0 z-20">
             {shown ? (
@@ -578,5 +654,30 @@ function CityCard({
         </div>
       )}
     </div>
+  );
+}
+
+function ZoomButton({
+  label,
+  disabled,
+  onClick,
+  children,
+}: {
+  label: string;
+  disabled: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      onClick={onClick}
+      className="grid size-8 place-items-center rounded-full bg-background/85 text-muted-foreground ring-1 ring-border/80 backdrop-blur-sm transition-[color,opacity,scale] duration-200 ease-[var(--ease-out-soft)] hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.92] disabled:pointer-events-none disabled:opacity-40"
+    >
+      {children}
+    </button>
   );
 }
