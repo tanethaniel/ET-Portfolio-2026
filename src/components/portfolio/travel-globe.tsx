@@ -220,21 +220,31 @@ export function TravelGlobe() {
 
       ctx.beginPath();
       frontPath(otherLand);
-      ctx.fillStyle = "hsl(36 18% 84%)";
+      ctx.fillStyle = "hsl(36 16% 79%)";
       ctx.fill();
+      ctx.strokeStyle = "hsl(34 14% 62%)";
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
 
       ctx.beginPath();
       frontPath(visitedLand);
-      ctx.globalAlpha = 0.5;
+      ctx.globalAlpha = 0.62;
       ctx.fillStyle = primary;
       ctx.fill();
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = primary;
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
       ctx.globalAlpha = 1;
 
+      // Borders between countries, crisp but quieter than the coasts.
       ctx.beginPath();
       frontPath(borders);
       ctx.strokeStyle = paper;
-      ctx.lineWidth = 0.6;
+      ctx.globalAlpha = 0.85;
+      ctx.lineWidth = 0.8;
       ctx.stroke();
+      ctx.globalAlpha = 1;
 
       ctx.beginPath();
       frontPath(routeLines);
@@ -416,7 +426,7 @@ export function TravelGlobe() {
           ref={wrapRef}
           onFocus={() => (state.current.focused = true)}
           onBlur={() => (state.current.focused = false)}
-          className="travel-globe relative mx-auto aspect-square w-full touch-pan-y select-none"
+          className="travel-globe relative mx-auto aspect-square w-full max-w-[30rem] touch-pan-y select-none"
         >
           <div aria-hidden="true" className="absolute inset-x-[14%] -bottom-3 h-8 rounded-[50%] bg-[rgb(70_52_25/0.16)] blur-xl" />
           <canvas
