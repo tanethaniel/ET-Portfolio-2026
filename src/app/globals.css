@@ -71,8 +71,8 @@
   /* Liquid Glass (glisse) accent. */
   --lg-fill: hsl(150 25% 40%);
   --lg-on: hsl(150 28% 45%);
-  --field-ink: 20 24 31;
-  --field-accent: 74 138 104;
+  --field-ink: 205 192 168;
+  --field-glow: 190 160 110;
 }
 
 
@@ -245,5 +245,34 @@
   .group:focus-visible .peek-card {
     translate: none;
     transition-property: opacity;
+  }
+}
+
+/* Layout button: the divider swaps between upright (split) and lying down (stacked). */
+.layout-button line {
+  transform-box: fill-box;
+  transition:
+    transform 260ms var(--ease-out-soft),
+    opacity 200ms ease-out;
+}
+.layout-button .divider-v {
+  transform-origin: center;
+}
+.layout-button .divider-h {
+  transform-origin: center;
+}
+.layout-button[data-split="true"] .divider-h,
+.layout-button[data-split="false"] .divider-v {
+  opacity: 0;
+}
+.layout-button[data-split="true"] .divider-h {
+  transform: scaleX(0);
+}
+.layout-button[data-split="false"] .divider-v {
+  transform: scaleY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .layout-button line {
+    transition: opacity 150ms ease-out;
   }
 }

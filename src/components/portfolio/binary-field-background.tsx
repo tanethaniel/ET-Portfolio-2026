@@ -2,29 +2,20 @@
 
 import { useEffect, useRef } from "react";
 
-const CELL_W = 12;
-const CELL_H = 16;
-const FONT = '500 11px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+const CELL_W = 9;
+const CELL_H = 12;
+const FONT = '500 8px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 const FPS = 30;
 const CLEAR_GAP = 24; // empty space kept beside the content column
 const EDGE_FADE = 72; // the field thins out over this distance toward the content
 const TRAIL_DECAY = 0.93; // per frame
-const SWIMMERS = 3;
-const WAKE_RADIUS = 64;
+const WAKE_RADIUS = 56;
 const RIPPLE_SPEED = 0.32; // px per ms
 const RIPPLE_WIDTH = 40;
 const RIPPLE_LIFE = 1600; // ms
 const ALPHA_LEVELS = 8;
 
 type Rgb = [number, number, number];
-
-interface Swimmer {
-  x: number;
-  y: number;
-  heading: number;
-  speed: number;
-  seed: number;
-}
 
 interface Ripple {
   x: number;
@@ -49,9 +40,9 @@ function hash(n: number) {
 
 /**
  * A field of 0s and 1s in the margins beside the page's content (the element
- * marked data-dot-exclude). A slow current shapes where bits appear, a few
- * swimmers leave trails of flipping green bits, the pointer leaves a wake and
- * clicks send out ripples.
+ * marked data-dot-exclude), in a pale beige that is barely there. A slow
+ * current shapes where bits appear. Bits near the pointer warm up and glow very
+ * faintly, and clicks send out a soft ripple.
  */
 export function BinaryFieldBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -62,10 +53,11 @@ export function BinaryFieldBackground() {
     if (!canvas || !ctx) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const ink = readRgb("--field-ink", [20, 24, 31]);
-    const accent = readRgb("--field-accent", [74, 138, 104]);
-    const inkStyles = Array.from({ length: ALPHA_LEVELS }, (_, i) => `rgb(${ink.join(" ")} / ${(0.06 + (i / (ALPHA_LEVELS - 1)) * 0.3).toFixed(3)})`);
-    const accentStyles = Array.from({ length: ALPHA_LEVELS }, (_, i) => `rgb(${accent.join(" ")} / ${(0.3 + (i / (ALPHA_LEVELS - 1)) * 0.65).toFixed(3)})`);
+    const ink = readRgb("--field-ink", [205, 192, 168]);
+    const glow = readRgb("--field-glow", [190, 160, 110]);
+    const inkStyles = Array.from({ length: ALPHA_LEVELS }, (_, i) => `rgb(${ink.join(" ")} / ${(0.12 + (i / (ALPHA_LEVELS - 1)) * 0.33).toFixed(3)})`);
+    const glowStyles = Array.from({ length: ALPHA_LEVELS }, (_, i) => `rgb(${glow.join(" ")} / ${(0.28 + (i / (ALPHA_LEVELS - 1)) * 0.32).toFixed(3)})`);
+    const glowShadow = `rgb(${glow.join(" ")} / 0.45)`;
 
     let width = 0;
     let height = 0;
@@ -76,9 +68,8 @@ export function BinaryFieldBackground() {
     let last = 0;
     let left = 0;
     let right = 0;
-    const swimmers: Swimmer[] = [];
     const ripples: Ripple[] = [];
-    const pointer = { x: -9999, y: -9999, moved: 0 };
+    const pointer = { x: -9999, y: -9999, moved: 0, inside: false };
     // Draw calls are grouped by color so each frame sets fillStyle a few times, not per glyph.
     const buckets: { x: number; y: number; ch: string }[][] = Array.from({ length: ALPHA_LEVELS * 2 }, () => []);
 
@@ -95,15 +86,6 @@ export function BinaryFieldBackground() {
       return Math.min(1, (outside - CLEAR_GAP) / EDGE_FADE);
     };
 
-    const marginWidth = (side: number) => (side < 0 ? left : width - right) - CLEAR_GAP;
-
-    const placeSwimmer = (s: Swimmer) => {
-      const side = marginWidth(-1) >= marginWidth(1) ? -1 : 1;
-      const span = Math.max(0, marginWidth(side));
-      s.x = side < 0 ? Math.random() * span : right + CLEAR_GAP + Math.random() * span;
-      s.y = Math.random() * height;
-      s.heading = Math.random() < 0.5 ? Math.PI / 2 : -Math.PI / 2;
-    };
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -118,15 +100,6 @@ export function BinaryFieldBackground() {
       rows = Math.ceil(height / CELL_H);
       trail = new Float32Array(cols * rows);
       measure();
-      if (swimmers.length === 0) {
-        for (let i = 0; i < SWIMMERS; i++) {
-          const s: Swimmer = { x: 0, y: 0, heading: 0, speed: 26 + Math.random() * 22, seed: Math.random() * 1000 };
-          placeSwimmer(s);
-          swimmers.push(s);
-        }
-      } else {
-        swimmers.forEach(placeSwimmer);
-      }
     };
 
     const deposit = (px: number, py: number, radius: number, amount: number) => {
@@ -145,32 +118,6 @@ export function BinaryFieldBackground() {
       }
     };
 
-    const moveSwimmers = (dt: number, t: number) => {
-      for (const s of swimmers) {
-        const side = s.x < left ? -1 : 1;
-        const minX = side < 0 ? 0 : right + CLEAR_GAP;
-        const maxX = side < 0 ? left - CLEAR_GAP : width;
-        if (maxX - minX < 40) continue; // margin too narrow to swim in
-
-        // Wander with a smooth, swimmer-specific wobble.
-        s.heading += Math.sin(t * 0.0009 + s.seed) * 0.03 + Math.sin(t * 0.0023 + s.seed * 2) * 0.02;
-        // Near a side edge, turn gradually back toward the middle of the lane.
-        if (s.x < minX + 30 || s.x > maxX - 30) {
-          const target = s.x < minX + 30 ? 0 : Math.PI;
-          const diff = Math.atan2(Math.sin(target - s.heading), Math.cos(target - s.heading));
-          s.heading += diff * 0.06;
-        }
-        s.x += Math.cos(s.heading) * s.speed * dt;
-        s.y += Math.sin(s.heading) * s.speed * dt;
-        s.x = Math.min(maxX - 4, Math.max(minX + 4, s.x));
-        if (s.y < -40) s.y = height + 40;
-        if (s.y > height + 40) s.y = -40;
-
-        deposit(s.x, s.y, 20, 0.5);
-        // A thinner tail a little way behind the head.
-        deposit(s.x - Math.cos(s.heading) * 22, s.y - Math.sin(s.heading) * 22, 12, 0.25);
-      }
-    };
 
     const draw = (t: number, animate: boolean) => {
       measure();
@@ -179,8 +126,9 @@ export function BinaryFieldBackground() {
 
       if (animate) {
         for (let i = ripples.length - 1; i >= 0; i--) if (t - ripples[i].start > RIPPLE_LIFE) ripples.splice(i, 1);
-        if (pointer.moved > 0) {
-          deposit(pointer.x, pointer.y, WAKE_RADIUS, 0.12 * pointer.moved);
+        // Bits under the pointer stay softly lit while it rests, a little more as it moves.
+        if (pointer.inside) {
+          deposit(pointer.x, pointer.y, WAKE_RADIUS, 0.035 + 0.08 * pointer.moved);
           pointer.moved *= 0.85;
         }
       }
@@ -230,9 +178,14 @@ export function BinaryFieldBackground() {
       ctx.textBaseline = "middle";
       buckets.forEach((bucket, b) => {
         if (bucket.length === 0) return;
-        ctx.fillStyle = b < ALPHA_LEVELS ? inkStyles[b] : accentStyles[b - ALPHA_LEVELS];
+        const lit = b >= ALPHA_LEVELS;
+        ctx.fillStyle = lit ? glowStyles[b - ALPHA_LEVELS] : inkStyles[b];
+        // Lit bits get a faint halo; only these few pay for the blur.
+        ctx.shadowColor = lit ? glowShadow : "transparent";
+        ctx.shadowBlur = lit ? 6 : 0;
         for (const g of bucket) ctx.fillText(g.ch, g.x, g.y);
       });
+      ctx.shadowBlur = 0;
 
       if (animate) for (let i = 0; i < trail.length; i++) trail[i] *= TRAIL_DECAY;
     };
@@ -240,9 +193,7 @@ export function BinaryFieldBackground() {
     const loop = (t: number) => {
       frame = requestAnimationFrame(loop);
       if (t - last < 1000 / FPS) return;
-      const dt = Math.min(0.1, (t - last) / 1000);
       last = t;
-      moveSwimmers(dt, t);
       draw(t, true);
     };
 
@@ -260,6 +211,10 @@ export function BinaryFieldBackground() {
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.moved = Math.min(1, pointer.moved + dist / 60);
+      pointer.inside = true;
+    };
+    const onPointerLeave = () => {
+      pointer.inside = false;
     };
     const onPointerDown = (event: PointerEvent) => {
       if (reducedMotion.matches) return;
@@ -281,13 +236,13 @@ export function BinaryFieldBackground() {
     // The content column moves when the layout changes; a still field has to redraw for it.
     const layoutObserver = new MutationObserver(() => {
       if (reducedMotion.matches) draw(0, false);
-      else swimmers.forEach(placeSwimmer);
     });
     layoutObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-layout"] });
 
     window.addEventListener("resize", onResize);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onPointerLeave);
     document.addEventListener("visibilitychange", onVisibility);
     reducedMotion.addEventListener("change", start);
 
@@ -297,6 +252,7 @@ export function BinaryFieldBackground() {
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerdown", onPointerDown);
+      document.documentElement.removeEventListener("pointerleave", onPointerLeave);
       document.removeEventListener("visibilitychange", onVisibility);
       reducedMotion.removeEventListener("change", start);
     };
