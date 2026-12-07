@@ -7,7 +7,7 @@ import { ArrowRight, ArrowUpRight, FileText, Hash } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/types/portfolio";
 import { ProjectCards } from "./project-cards";
-import { ProjectThumb } from "./project-thumb";
+import { ProjectIcon } from "./project-icon";
 
 type View = "list" | "grid";
 
@@ -120,9 +120,8 @@ function ProjectRow({ project }: { project: Project }) {
       className="group block rounded-2xl px-3 py-2.5 transition-colors duration-300 hover:bg-secondary/80 focus-visible:bg-secondary/80 focus-visible:outline-2 focus-visible:outline-ring"
     >
       <div className="flex items-start gap-3.5">
-        <ProjectThumb
+        <ProjectIcon
           project={project}
-          sizes="40px"
           className="mt-0.5 size-10 shrink-0 rounded-[0.7rem] ring-1 ring-border/70 shadow-[0_1px_2px_rgb(20_24_31/0.08)]"
         />
         <div className="min-w-0 flex-1">

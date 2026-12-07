@@ -7,6 +7,7 @@ export const projects: Project[] = [
     "title": "Spire",
     "description": "A voice-first daily-reflection app that turns short spoken check-ins, grounded in your calendar, into transcripts, themes, and patterns over time.",
     "type": "App",
+    "icon": "mic",
     "topics": [
       "AI",
       "Consumer",
@@ -46,6 +47,7 @@ export const projects: Project[] = [
     "title": "Trav",
     "description": "A taste-driven trip planner that turns the places you save across Instagram, TikTok, and Google Maps into route-optimized, ready-to-go itineraries — discovery the way it actually happens.",
     "type": "App",
+    "icon": "plane",
     "topics": [
       "Travel",
       "AI",
@@ -77,6 +79,7 @@ export const projects: Project[] = [
     "title": "Sauder International Case Competitions",
     "description": "Competed in 3 International Case Competitions and Spearheading Sauder's ICC Team.",
     "type": "Programs",
+    "icon": "trophy",
     "topics": [
       "Strategy",
       "Analysis",
@@ -120,6 +123,7 @@ export const projects: Project[] = [
     "title": "CCBS Storytelling Studio",
     "description": "Climate narrative incubator helping climate founders tell compelling stories that lead to growth.",
     "type": "Case Study",
+    "icon": "feather",
     "topics": [
       "Climate",
       "Content",
@@ -158,6 +162,7 @@ export const projects: Project[] = [
     "title": "UBCMA Studios",
     "description": "UBCMA Studios is a connector between local brands and high-potential students.",
     "type": "Programs",
+    "icon": "handshake",
     "topics": [
       "Marketplace",
       "Sustainability",

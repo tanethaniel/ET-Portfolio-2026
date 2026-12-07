@@ -17,6 +17,10 @@ export interface Project {
   tools: string;
   association: string | null;
   link: string | null;
+  /** Shown in the project list: a logo image if there is one, else this icon. */
+  icon?: "mic" | "plane" | "trophy" | "feather" | "handshake" | "sparkles";
+  /** Path to the project's logo, e.g. /images/spire-logo.svg. Wins over the icon. */
+  logo?: string;
   /** The first image is the thumbnail. */
   images: string[];
   stats: Stat[];
