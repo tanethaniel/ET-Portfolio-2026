@@ -100,12 +100,21 @@ export const photos: Photo[] = [
   { src: "/images/about-4.webp", alt: "Ethaniel receiving the Top Male Grad award at UBC Sauder", caption: "Top Male Grad" },
 ];
 
-/** The Gallery tab. Add a photo by putting it in public/images and listing it here. */
+/** The Gallery tab. Add a photo by putting it in public/images/gallery and listing it here. */
+const landscape = { width: 1800, height: 1200 };
+const film = { width: 1545, height: 1024 };
 export const gallery: Photo[] = [
-  ...photos,
-  { src: "/images/sauder-icc-2.webp", alt: "The UBC team on stage holding trophies under a University of British Columbia banner", caption: "On stage for UBC" },
-  { src: "/images/sauder-icc-3.webp", alt: "Four team members in suits beside a Sauder Summit Global Case Competition banner", caption: "Sauder Summit" },
-  { src: "/images/sauder-icc-4.webp", alt: "A team presenting a case for The Warehouse Group in a lecture hall", caption: "Presenting the case" },
+  { src: "/images/gallery/garibaldi-lake.webp", ...film, caption: "Garibaldi Lake", alt: "A turquoise alpine lake below glaciated peaks, seen from a rocky ridge under an overcast sky" },
+  { src: "/images/gallery/this-must-be-the-place.webp", ...landscape, caption: "This must be the place", alt: "A mirror selfie of Ethaniel with a camera and a friend, behind red script lettering that reads This must be the Place, on a New York street" },
+  { src: "/images/gallery/bridge.webp", width: 1350, height: 1800, caption: "Bridge at golden hour", alt: "A green steel truss bridge spanning a forested valley at sunset, with haze over the trees" },
+  { src: "/images/gallery/islands.webp", ...film, caption: "Islands from above", alt: "Forested islands in a calm blue sound seen from a summit, with a ferry crossing between them" },
+  { src: "/images/gallery/fire-escapes.webp", ...landscape, caption: "Fire escapes", alt: "Red brick apartment buildings with green and red fire escapes, lit by low sun under a blue sky" },
+  { src: "/images/gallery/library.webp", ...landscape, caption: "Among the stacks", alt: "Ethaniel photographing from a walkway among towering suspended bookshelves in a library" },
+  { src: "/images/gallery/seaplanes.webp", ...film, caption: "Seaplanes", alt: "A row of white seaplanes docked on calm water in warm light, with a city and mountains behind" },
+  { src: "/images/gallery/bell-tower.webp", width: 1200, height: 1800, caption: "Bell tower", alt: "A white church bell tower rising above dark trees against grey storm clouds" },
+  { src: "/images/gallery/times-square.webp", ...landscape, caption: "Times Square", alt: "Skyscrapers and bright billboards in Times Square against a clear blue sky" },
+  { src: "/images/gallery/snowy-peak.webp", ...film, caption: "Snowy peak", alt: "A jagged snow-streaked mountain peak above hazy forested ridges" },
+  { src: "/images/gallery/little-island.webp", ...landscape, caption: "Little Island at dusk", alt: "Little Island's tulip-shaped pillars on the river at dusk, with the Lower Manhattan skyline glowing behind" },
 ];
 
 export const socials: SocialLink[] = [

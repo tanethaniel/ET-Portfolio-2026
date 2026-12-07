@@ -46,6 +46,9 @@ export interface Photo {
   src: string;
   alt: string;
   caption: string;
+  /** Pixel size, so the gallery can keep each photo's shape. */
+  width?: number;
+  height?: number;
 }
 
 export interface Place {

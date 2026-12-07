@@ -3,7 +3,6 @@ import { GalleryGrid } from "@/components/portfolio/gallery-grid";
 import { HomeTabs } from "@/components/portfolio/home-tabs";
 import { IntroPanel } from "@/components/portfolio/intro-panel";
 import { LayoutToggle } from "@/components/portfolio/layout-toggle";
-import { NowList } from "@/components/portfolio/now-list";
 import { PhotoStrip } from "@/components/portfolio/photo-strip";
 import { ProjectShowcase } from "@/components/portfolio/project-showcase";
 import { Section } from "@/components/portfolio/section";
@@ -34,9 +33,6 @@ const tabs = [
             <li key={belief}>{belief}</li>
           ))}
         </ul>
-        <Section id="now" title="Now" className="pt-12">
-          <NowList />
-        </Section>
         <Section id="off-the-clock" title="Off the clock" className="pt-12">
           <PhotoStrip photos={photos} />
         </Section>
