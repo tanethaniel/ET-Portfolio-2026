@@ -1,36 +1,44 @@
 "use client";
 
-import { Columns2, Rows2 } from "lucide-react";
+import { Glass, Switch } from "glisse";
+import { useSyncExternalStore } from "react";
 
-/** Switches the home page between the two-column and stacked views. Desktop only. */
+// The layout lives on <html data-layout>, set before paint from the saved choice.
+function subscribe(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-layout"] });
+  return () => observer.disconnect();
+}
+const isSplit = () => document.documentElement.dataset.layout !== "stacked";
+const isSplitOnServer = () => true;
+
+/** A Liquid Glass switch between the two-column and stacked views. Desktop only. */
 export function LayoutToggle() {
-  const toggle = () => {
+  const split = useSyncExternalStore(subscribe, isSplit, isSplitOnServer);
+
+  const change = (next: boolean) => {
     const root = document.documentElement;
-    const stacked = root.dataset.layout !== "stacked";
-    if (stacked) root.dataset.layout = "stacked";
-    else delete root.dataset.layout;
+    if (next) delete root.dataset.layout;
+    else root.dataset.layout = "stacked";
     try {
-      localStorage.setItem("layout", stacked ? "stacked" : "split");
+      localStorage.setItem("layout", next ? "split" : "stacked");
     } catch {
-      // Storage can be unavailable in private modes; the toggle still works for this visit.
+      // Storage can be unavailable in private modes; the switch still works for this visit.
     }
   };
 
   return (
-    <button
-      type="button"
-      onClick={toggle}
-      className="fixed top-5 right-5 z-30 hidden size-9 place-items-center rounded-full bg-background text-muted-foreground shadow-[0_0_0_6px_var(--background)] transition-colors duration-200 hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring lg:grid"
-    >
-      {/* The icon shows the view you'll get. */}
-      <span className="split:hidden flex items-center">
-        <Columns2 className="size-[1.1rem]" strokeWidth={1.75} aria-hidden="true" />
-        <span className="sr-only">Switch to two-column layout</span>
-      </span>
-      <span className="hidden items-center split:flex">
-        <Rows2 className="size-[1.1rem]" strokeWidth={1.75} aria-hidden="true" />
-        <span className="sr-only">Switch to stacked layout</span>
-      </span>
-    </button>
+    // Glisse's own CSS sits outside Tailwind's layers and wins over utilities on its
+    // elements, so the positioning lives on a plain wrapper.
+    <div className="fixed top-4 right-4 z-30 hidden lg:block">
+      <Glass style={{ borderRadius: 999 }}>
+        <div className="flex items-center gap-2.5 py-1.5 pr-1.5 pl-3.5">
+          <span id="layout-switch-label" className="text-[0.8rem] text-muted-foreground">
+            Split view
+          </span>
+          <Switch aria-labelledby="layout-switch-label" checked={split} onCheckedChange={change} />
+        </div>
+      </Glass>
+    </div>
   );
 }

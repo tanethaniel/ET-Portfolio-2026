@@ -30,7 +30,7 @@ const layoutScript = `try{if(localStorage.getItem("layout")==="stacked")document
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${syne.variable} antialiased`} suppressHydrationWarning>
+    <html lang="en" data-theme="light" className={`${inter.variable} ${syne.variable} antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: layoutScript }} />
       </head>

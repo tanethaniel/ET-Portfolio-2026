@@ -69,6 +69,9 @@
   --ring: hsl(150 25% 45%);
   --radius: 0.75rem;
   /* Binary field background, as "r g b" triplets. */
+  /* Liquid Glass (glisse) accent. */
+  --lg-fill: hsl(150 25% 40%);
+  --lg-on: hsl(150 28% 45%);
   --field-ink: 20 24 31;
   --field-accent: 74 138 104;
 }
