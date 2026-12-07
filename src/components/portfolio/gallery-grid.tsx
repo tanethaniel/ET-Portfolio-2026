@@ -243,8 +243,9 @@ function Tile({ photo, onOpen, hidden }: { photo: Photo; onOpen: () => void; hid
 
 /**
  * Columns that drift past forever, in opposite directions. Each column holds
- * its photos twice and slides up by one set, so the loop has no seam; the
- * second set is hidden from keyboards and screen readers.
+ * its photos twice and slides up by one set, so the loop has no seam. The
+ * second set still opens on click (it is on screen half the time) but is
+ * skipped by Tab and hidden from screen readers.
  */
 function DriftWall({
   columns,
@@ -282,7 +283,6 @@ function DriftWall({
             <ul
               key={copy}
               aria-hidden={copy === 1 || undefined}
-              inert={copy === 1 || undefined}
               className={copy === 1 ? "gallery-drift-copy" : undefined}
             >
               {column.map(({ photo, index }) => (
