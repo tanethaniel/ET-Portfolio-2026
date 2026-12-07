@@ -1,7 +1,7 @@
 import { profile, socials } from "@/content/site";
 import { SocialIcon } from "./social-icon";
 
-/** Email first, then the other links. A row when stacked, a column in the split sidebar. */
+/** Email first, then the other links as a single row of icons. */
 export function ContactList() {
   const links = socials.filter((link) => link.icon !== "mail");
   return (
@@ -12,17 +12,18 @@ export function ContactList() {
       >
         {profile.email}
       </a>
-      <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 split:mt-4 split:flex-col split:gap-3">
+      <ul className="-ml-2 mt-3 flex items-center gap-1 split:mt-4">
         {links.map((link) => (
           <li key={link.label}>
             <a
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-2 text-foreground transition-colors hover:text-primary"
+              aria-label={link.label}
+              title={link.label}
+              className="grid size-10 place-items-center rounded-full text-muted-foreground transition-[color,background-color,scale] duration-200 ease-[var(--ease-out-soft)] hover:bg-secondary hover:text-primary focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.92]"
             >
-              <SocialIcon icon={link.icon} className="size-4 text-faint transition-colors group-hover:text-primary" />
-              {link.label}
+              <SocialIcon icon={link.icon} className="size-5" />
             </a>
           </li>
         ))}
