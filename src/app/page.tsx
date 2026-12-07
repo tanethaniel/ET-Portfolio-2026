@@ -1,5 +1,4 @@
 import { ChipList } from "@/components/portfolio/chip-list";
-import { ExperienceList } from "@/components/portfolio/experience-list";
 import { HomeTabs } from "@/components/portfolio/home-tabs";
 import { IntroPanel } from "@/components/portfolio/intro-panel";
 import { LayoutToggle } from "@/components/portfolio/layout-toggle";
@@ -11,7 +10,7 @@ import { SiteFooter } from "@/components/portfolio/site-footer";
 import { TextLink } from "@/components/portfolio/text-link";
 import { WritingList } from "@/components/portfolio/writing-list";
 import { projects } from "@/content/projects";
-import { experience, photos, principles, profile, writing } from "@/content/site";
+import { photos, principles, profile, writing } from "@/content/site";
 
 const prose = "space-y-4 leading-[1.75] text-muted-foreground";
 
@@ -21,6 +20,9 @@ const tabs = [
     label: "About",
     content: (
       <>
+        <p className="mb-6 text-[1.1rem] font-medium tracking-tight text-foreground">
+          Currently building <TextLink href={profile.building.url}>@{profile.building.company}</TextLink>
+        </p>
         <div className={prose}>
           {[...profile.intro.slice(2), ...profile.about].map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
@@ -44,15 +46,6 @@ const tabs = [
     ),
   },
   { id: "work", label: "Work", content: <ProjectShowcase projects={projects} /> },
-  {
-    id: "experience",
-    label: "Experience",
-    content: (
-      <div className="pt-2">
-        <ExperienceList roles={experience} />
-      </div>
-    ),
-  },
   {
     id: "writing",
     label: "Writing",

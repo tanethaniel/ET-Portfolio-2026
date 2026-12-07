@@ -31,7 +31,7 @@ export const profile = {
     "I love creating things that challenge traditional perspectives.",
     "I believe that putting people at the heart of everything you do will always win.",
   ],
-  building: { company: "Datacurve", role: "Product Manager" },
+  building: { company: "Datacurve", role: "Product Manager", url: "https://datacurve.ai" },
   learning: ["Vibe Coding", "Product Frameworks", "Strategic Design"],
   contactBlurb:
     "If you're hiring, collaborating, building, or simply want to chat about product, startups, or strategy, feel free to reach out :)",
