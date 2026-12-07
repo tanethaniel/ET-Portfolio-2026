@@ -11,20 +11,58 @@ function subscribe(onChange: () => void) {
 const isSplit = () => document.documentElement.dataset.layout !== "stacked";
 const isSplitOnServer = () => true;
 
+export interface LayoutMorph {
+  x: number;
+  y: number;
+  radius: number;
+  duration: number;
+}
+
+const MORPH_MS = 450;
+/** easeOutCubic: starts at once from the button. The background uses the same curve to keep its ripple on the edge. */
+const MORPH_EASING = "cubic-bezier(0.33, 1, 0.68, 1)";
+
 /** One button that flips between the two-column and stacked views. Desktop only. */
 export function LayoutToggle() {
   const split = useSyncExternalStore(subscribe, isSplit, isSplitOnServer);
 
-  const toggle = () => {
+  const toggle = (event: React.MouseEvent<HTMLButtonElement>) => {
     const next = !split;
-    const root = document.documentElement;
-    if (next) delete root.dataset.layout;
-    else root.dataset.layout = "stacked";
-    try {
-      localStorage.setItem("layout", next ? "split" : "stacked");
-    } catch {
-      // Storage can be unavailable in private modes; the button still works for this visit.
+    const apply = () => {
+      const root = document.documentElement;
+      if (next) delete root.dataset.layout;
+      else root.dataset.layout = "stacked";
+      try {
+        localStorage.setItem("layout", next ? "split" : "stacked");
+      } catch {
+        // Storage can be unavailable in private modes; the button still works for this visit.
+      }
+    };
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || reduced) {
+      apply();
+      return;
     }
+
+    // The new layout spreads out of the button in a circle, and the background's
+    // bits ripple along its edge (BinaryFieldBackground listens for "layout-morph").
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    const transition = document.startViewTransition(apply);
+    transition.ready
+      .then(() => {
+        window.dispatchEvent(new CustomEvent<LayoutMorph>("layout-morph", { detail: { x, y, radius, duration: MORPH_MS } }));
+        document.documentElement.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+          { duration: MORPH_MS, easing: MORPH_EASING, pseudoElement: "::view-transition-new(root)" },
+        );
+      })
+      .catch(() => {
+        // A skipped transition still applies the layout.
+      });
   };
 
   return (

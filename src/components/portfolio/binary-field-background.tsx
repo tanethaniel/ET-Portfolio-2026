@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { LayoutMorph } from "./layout-toggle";
 
 const CELL_W = 9;
 const CELL_H = 12;
@@ -14,6 +15,9 @@ const RIPPLE_SPEED = 0.32; // px per ms
 const RIPPLE_WIDTH = 40;
 const RIPPLE_LIFE = 1600; // ms
 const ALPHA_LEVELS = 8;
+const MORPH_WIDTH = 60; // px, the glowing band on the edge of a layout change
+
+const easeOutCubic = (p: number) => 1 - (1 - p) ** 3;
 
 type Rgb = [number, number, number];
 
@@ -42,7 +46,8 @@ function hash(n: number) {
  * A field of 0s and 1s in the margins beside the page's content (the element
  * marked data-dot-exclude), in a pale beige that is barely there. A slow
  * current shapes where bits appear. Bits near the pointer warm up and glow very
- * faintly, and clicks send out a soft ripple.
+ * faintly, and clicks send out a soft ripple. When the layout changes, a wave
+ * spreads from the layout button and the bits glow along its edge.
  */
 export function BinaryFieldBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -69,6 +74,7 @@ export function BinaryFieldBackground() {
     let left = 0;
     let right = 0;
     const ripples: Ripple[] = [];
+    let morph: (LayoutMorph & { start: number }) | null = null;
     const pointer = { x: -9999, y: -9999, moved: 0, inside: false };
     // Draw calls are grouped by color so each frame sets fillStyle a few times, not per glyph.
     const buckets: { x: number; y: number; ch: string }[][] = Array.from({ length: ALPHA_LEVELS * 2 }, () => []);
@@ -133,6 +139,14 @@ export function BinaryFieldBackground() {
         }
       }
 
+      // How far the layout-change wave has spread, if one is running.
+      let front = -1;
+      if (animate && morph) {
+        const p = (t - morph.start) / morph.duration;
+        if (p >= 1.15) morph = null;
+        else front = morph.radius * easeOutCubic(Math.min(1, Math.max(0, p)));
+      }
+
       const ts = t * 0.001;
       for (let r = 0; r < rows; r++) {
         const y = r * CELL_H + CELL_H / 2;
@@ -152,6 +166,14 @@ export function BinaryFieldBackground() {
             const age = t - rp.start;
             const band = 1 - Math.abs(Math.hypot(x - rp.x, y - rp.y) - age * RIPPLE_SPEED) / RIPPLE_WIDTH;
             if (band > 0) energy = Math.max(energy, band * (1 - age / RIPPLE_LIFE));
+          }
+          if (front >= 0 && morph) {
+            // Bits on the wave's edge light up; the trail keeps a short afterglow behind it.
+            const band = 1 - Math.abs(Math.hypot(x - morph.x, y - morph.y) - front) / MORPH_WIDTH;
+            if (band > 0) {
+              trail[i] = Math.max(trail[i], band * 0.9);
+              energy = Math.max(energy, band);
+            }
           }
 
           const level = (current - 0.42) * 1.6 * e;
@@ -221,6 +243,10 @@ export function BinaryFieldBackground() {
       ripples.push({ x: event.clientX, y: event.clientY, start: performance.now() });
       if (ripples.length > 4) ripples.shift();
     };
+    const onMorph = (event: Event) => {
+      if (reducedMotion.matches) return;
+      morph = { ...(event as CustomEvent<LayoutMorph>).detail, start: performance.now() };
+    };
     const onVisibility = () => {
       if (document.hidden) cancelAnimationFrame(frame);
       else start();
@@ -243,6 +269,7 @@ export function BinaryFieldBackground() {
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
     document.documentElement.addEventListener("pointerleave", onPointerLeave);
+    window.addEventListener("layout-morph", onMorph);
     document.addEventListener("visibilitychange", onVisibility);
     reducedMotion.addEventListener("change", start);
 
@@ -253,6 +280,7 @@ export function BinaryFieldBackground() {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerdown", onPointerDown);
       document.documentElement.removeEventListener("pointerleave", onPointerLeave);
+      window.removeEventListener("layout-morph", onMorph);
       document.removeEventListener("visibilitychange", onVisibility);
       reducedMotion.removeEventListener("change", start);
     };
