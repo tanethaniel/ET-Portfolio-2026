@@ -128,6 +128,52 @@ export function TravelGlobe() {
     setZoomLevel(next);
   }, []);
 
+  /**
+   * Keyboard: + and − zoom toward the middle, 0 resets, left and right give the
+   * globe a flick (it coasts to a stop), up and down tilt it.
+   */
+  const onKeyDown = useCallback(
+    (event: React.KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const s = state.current;
+      const step = (s.size / 2 || 1) * s.zoom;
+      const nudge = (24 / step) * (180 / Math.PI); // about 24px of turn on screen, whatever the zoom
+      switch (event.key) {
+        case "+":
+        case "=":
+          zoomTo(s.zoomTarget * 1.6);
+          break;
+        case "-":
+        case "_":
+          zoomTo(s.zoomTarget / 1.6);
+          break;
+        case "0":
+          zoomTo(MIN_ZOOM);
+          break;
+        case "ArrowLeft":
+        case "ArrowRight": {
+          const dir = event.key === "ArrowRight" ? 1 : -1;
+          s.tween = null;
+          if (s.reduced) s.lambda += dir * nudge;
+          else s.velocity = dir * (nudge / 270);
+          break;
+        }
+        case "ArrowUp":
+        case "ArrowDown": {
+          const dir = event.key === "ArrowUp" ? 1 : -1;
+          const phi = Math.max(-80, Math.min(80, s.phi + dir * nudge));
+          if (s.reduced) s.phi = phi;
+          else s.tween = { from: [s.lambda, s.phi], to: [s.lambda, phi], start: -1, duration: 220, done: () => {} };
+          break;
+        }
+        default:
+          return;
+      }
+      event.preventDefault();
+    },
+    [zoomTo],
+  );
+
   // Escape or a press elsewhere closes the card.
   useEffect(() => {
     if (!openId) return;
@@ -326,6 +372,7 @@ export function TravelGlobe() {
     let frame = 0;
     let last = performance.now();
     let running = false;
+    let drawn = { lambda: NaN, phi: NaN, zoom: NaN, size: NaN };
     const tick = (now: number) => {
       const dt = Math.min(now - last, 64);
       last = now;
@@ -346,13 +393,18 @@ export function TravelGlobe() {
         const still = s.reduced || s.hovering || s.focused || s.openId;
         const target = still ? 0 : SPIN / s.zoom;
         s.speed += (target - s.speed) * Math.min(1, dt / 600);
+        if (Math.abs(target - s.speed) < 0.00005) s.speed = target;
         s.lambda += (s.speed + s.velocity) * dt;
         s.velocity *= Math.pow(0.94, dt / 16);
         if (Math.abs(s.velocity) < 0.0005) s.velocity = 0;
       }
       s.zoom += (s.zoomTarget - s.zoom) * Math.min(1, dt / 110);
       if (Math.abs(s.zoomTarget - s.zoom) < 0.001) s.zoom = s.zoomTarget;
-      draw();
+      // A still globe (paused for a card, hover or reduced motion) needs no redraw.
+      if (s.lambda !== drawn.lambda || s.phi !== drawn.phi || s.zoom !== drawn.zoom || s.size !== drawn.size) {
+        draw();
+        drawn = { lambda: s.lambda, phi: s.phi, zoom: s.zoom, size: s.size };
+      }
       frame = requestAnimationFrame(tick);
     };
     const start = () => {
@@ -489,7 +541,12 @@ export function TravelGlobe() {
           ref={wrapRef}
           onFocus={() => (state.current.focused = true)}
           onBlur={() => (state.current.focused = false)}
-          className="travel-globe relative mx-auto aspect-square w-full max-w-[30rem] touch-pan-y select-none"
+          onKeyDown={onKeyDown}
+          tabIndex={0}
+          role="group"
+          aria-label="Travel globe. Plus and minus zoom, 0 resets, arrow keys turn it."
+          aria-keyshortcuts="+ - 0 ArrowLeft ArrowRight ArrowUp ArrowDown"
+          className="travel-globe relative mx-auto aspect-square w-full max-w-[30rem] touch-pan-y select-none rounded-[1.75rem] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
           <div ref={shadowRef} aria-hidden="true" className="absolute inset-x-[14%] -bottom-3 h-8 rounded-[50%] bg-[rgb(70_52_25/0.16)] blur-xl" />
           <canvas
@@ -695,7 +752,7 @@ function ZoomButton({
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className="grid size-8 place-items-center rounded-full bg-background/85 text-muted-foreground ring-1 ring-border/80 backdrop-blur-sm transition-[color,opacity,scale] duration-200 ease-[var(--ease-out-soft)] hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.92] disabled:pointer-events-none disabled:opacity-40"
+      className="grid size-8 place-items-center rounded-full bg-background/85 text-muted-foreground ring-1 ring-border/80 backdrop-blur-sm transition-[color,opacity,scale] duration-200 ease-[var(--ease-out-soft)] hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.96] disabled:pointer-events-none disabled:opacity-40"
     >
       {children}
     </button>
