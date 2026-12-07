@@ -41,15 +41,17 @@ type Placement = "above" | "below";
 
 /**
  * A globe that turns slowly on its own: visited countries shaded, flown routes
- * as faint arcs, the far side showing through. Drag to spin it; zoom in with
- * the buttons, a pinch, or ctrl/⌘ and scroll, to pull close clusters of pins
- * apart. Hovering a pin opens a card with that city's photos.
+ * as faint arcs, the far side showing through. Drag to spin it. Zoom in with
+ * the buttons, a pinch, or ctrl/⌘ and scroll: the globe grows past its frame,
+ * like flying closer, toward the point under the pointer, so close clusters
+ * of pins spread apart. Hovering a pin opens a card with that city's photos.
  */
 export function TravelGlobe() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pinRefs = useRef(new Map<string, HTMLButtonElement>());
   const anchorRef = useRef<HTMLDivElement>(null);
+  const shadowRef = useRef<HTMLDivElement>(null);
 
   const [openId, setOpenId] = useState<string | null>(null);
   const [shownId, setShownId] = useState<string | null>(null);
@@ -72,6 +74,8 @@ export function TravelGlobe() {
     reduced: false,
     zoom: MIN_ZOOM,
     zoomTarget: MIN_ZOOM,
+    /** Set by the frame loop: zoom to z keeping the place under (x, y) in the same spot. */
+    zoomAt: null as null | ((x: number, y: number, z: number) => void),
   });
   const timers = useRef<{ open?: number; close?: number }>({});
 
@@ -108,11 +112,19 @@ export function TravelGlobe() {
     timers.current.close = window.setTimeout(close, CLOSE_DELAY);
   };
 
-  /** Zoom toward the middle of the globe, within MIN_ZOOM–MAX_ZOOM. */
-  const zoomTo = useCallback((value: number) => {
+  /**
+   * Zoom within MIN_ZOOM–MAX_ZOOM. With a point (a pinch or ctrl-scroll), the
+   * place under it stays put, as in a map; without one (the buttons), it eases
+   * in toward the middle.
+   */
+  const zoomTo = useCallback((value: number, at?: { x: number; y: number }) => {
+    const s = state.current;
     const next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, value));
-    state.current.zoomTarget = next;
-    if (state.current.reduced) state.current.zoom = next;
+    if (at && s.zoomAt) s.zoomAt(at.x, at.y, next);
+    else {
+      s.zoomTarget = next;
+      if (s.reduced) s.zoom = next;
+    }
     setZoomLevel(next);
   }, []);
 
@@ -169,6 +181,25 @@ export function TravelGlobe() {
       projection.scale(r * s.zoom).translate([s.size / 2, s.size / 2]);
     };
 
+    s.zoomAt = (px, py, z) => {
+      const deg = 180 / Math.PI;
+      place(front);
+      front.rotate([s.lambda, s.phi]);
+      const spot = front.invert?.([px, py]);
+      s.zoom = s.zoomTarget = z;
+      // Only steer when the pointer is over the globe itself.
+      if (!spot || !Number.isFinite(spot[0]) || geoDistance(spot, [-s.lambda, -s.phi]) > Math.PI / 2 - 0.05) return;
+      for (let i = 0; i < 4; i++) {
+        place(front);
+        front.rotate([s.lambda, s.phi]);
+        const at = front(spot);
+        if (!at) break;
+        const R = (s.size / 2 - 2) * s.zoom;
+        s.lambda += ((px - at[0]) / R) * deg;
+        s.phi = Math.max(-80, Math.min(80, s.phi - ((py - at[1]) / R) * deg));
+      }
+    };
+
     function draw() {
       const size = s.size;
       if (!size || !ctx) return;
@@ -183,12 +214,8 @@ export function TravelGlobe() {
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, size, size);
-      // Zoomed in, the globe is seen through a round window the size it has at rest.
+      // Zoomed in, the globe grows past the frame, as if flying closer.
       const R = r * s.zoom;
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(c, c, r, 0, Math.PI * 2);
-      ctx.clip();
 
       // Ocean: lit from the upper left.
       const ocean = ctx.createRadialGradient(c - R * 0.4, c - R * 0.45, R * 0.1, c, c, R);
@@ -260,22 +287,12 @@ export function TravelGlobe() {
       frontPath({ type: "Sphere" });
       ctx.fillStyle = shade;
       ctx.fill();
-      ctx.restore();
-      // The window's edge, shaded inward once the globe overflows it.
-      if (s.zoom > 1.02) {
-        const rim = ctx.createRadialGradient(c, c, r * 0.72, c, c, r);
-        rim.addColorStop(0, "rgb(70 52 25 / 0)");
-        rim.addColorStop(1, `rgb(70 52 25 / ${Math.min(0.18, (s.zoom - 1) * 0.3).toFixed(3)})`);
-        ctx.beginPath();
-        ctx.arc(c, c, r, 0, Math.PI * 2);
-        ctx.fillStyle = rim;
-        ctx.fill();
-      }
-      ctx.beginPath();
-      ctx.arc(c, c, r, 0, Math.PI * 2);
       ctx.strokeStyle = "hsl(36 18% 78%)";
       ctx.lineWidth = 0.8;
       ctx.stroke();
+
+      // The shadow under the globe fades as it fills the frame.
+      if (shadowRef.current) shadowRef.current.style.opacity = String(Math.max(0, 1 - (s.zoom - 1) * 2.5));
 
       // Pins: placed on the globe, fading out as they turn past the edge.
       const center: [number, number] = [-s.lambda, -s.phi];
@@ -283,8 +300,8 @@ export function TravelGlobe() {
         const el = pinRefs.current.get(city.id);
         const [x, y] = front([city.lon, city.lat]) ?? [0, 0];
         const angle = geoDistance([city.lon, city.lat], center);
-        // Fade out past the globe's edge, and past the window's edge when zoomed in.
-        const edge = (r - Math.hypot(x - c, y - c)) / 14;
+        // Fade out past the globe's edge, and near the frame's edge when zoomed in.
+        const edge = Math.min(x, y, size - x, size - y) / 14;
         const fade = Math.max(0, Math.min(1, (Math.PI / 2 - angle) / 0.22, edge));
         const visible = fade > 0.05;
         s.positions.set(city.id, { x, y, visible });
@@ -400,7 +417,9 @@ export function TravelGlobe() {
       if (!pointers.has(event.pointerId)) return;
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       if (pinch && pointers.size >= 2) {
-        zoomTo((pinch.zoom * spread()) / pinch.distance);
+        const [a, b] = [...pointers.values()];
+        const box = wrap.getBoundingClientRect();
+        zoomTo((pinch.zoom * spread()) / pinch.distance, { x: (a.x + b.x) / 2 - box.left, y: (a.y + b.y) / 2 - box.top });
         return;
       }
       if (!s.dragging) return;
@@ -432,7 +451,8 @@ export function TravelGlobe() {
     const wheel = (event: WheelEvent) => {
       if (!event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
-      zoomTo(s.zoomTarget * Math.exp(-event.deltaY * 0.01));
+      const box = wrap.getBoundingClientRect();
+      zoomTo(s.zoomTarget * Math.exp(-event.deltaY * 0.004), { x: event.clientX - box.left, y: event.clientY - box.top });
     };
     const enter = (event: PointerEvent) => {
       if (event.pointerType === "mouse") s.hovering = true;
@@ -471,12 +491,12 @@ export function TravelGlobe() {
           onBlur={() => (state.current.focused = false)}
           className="travel-globe relative mx-auto aspect-square w-full max-w-[30rem] touch-pan-y select-none"
         >
-          <div aria-hidden="true" className="absolute inset-x-[14%] -bottom-3 h-8 rounded-[50%] bg-[rgb(70_52_25/0.16)] blur-xl" />
+          <div ref={shadowRef} aria-hidden="true" className="absolute inset-x-[14%] -bottom-3 h-8 rounded-[50%] bg-[rgb(70_52_25/0.16)] blur-xl" />
           <canvas
             ref={canvasRef}
             role="img"
             aria-label={`A turning globe with ${visitedIds.size} countries shaded and pins on ${cities.length} cities I've been to`}
-            className="relative block size-full"
+            className="relative block size-full rounded-[1.75rem]"
           />
 
           {cities.map((city) => {
