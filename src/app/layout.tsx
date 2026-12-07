@@ -5,7 +5,7 @@ import { LayoutMorphOverlay } from "@/components/portfolio/layout-morph-overlay"
 import { profile } from "@/content/site";
 import "./globals.css";
 
-const inter = DM_Sans({ variable: "--font-inter", subsets: ["latin"] });
+const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: `${profile.name} — ${profile.title}`, template: `%s — ${profile.name}` },
@@ -30,7 +30,7 @@ const layoutScript = `try{if(localStorage.getItem("layout")==="stacked")document
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-theme="light" className={`${inter.variable} antialiased`} suppressHydrationWarning>
+    <html lang="en" data-theme="light" className={`${dmSans.variable} antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: layoutScript }} />
       </head>
