@@ -5,7 +5,7 @@ import { IntroPanel } from "@/components/portfolio/intro-panel";
 import { LayoutToggle } from "@/components/portfolio/layout-toggle";
 import { NowList } from "@/components/portfolio/now-list";
 import { PhotoStrip } from "@/components/portfolio/photo-strip";
-import { ProjectCards } from "@/components/portfolio/project-cards";
+import { ProjectShowcase } from "@/components/portfolio/project-showcase";
 import { Section } from "@/components/portfolio/section";
 import { SiteFooter } from "@/components/portfolio/site-footer";
 import { TextLink } from "@/components/portfolio/text-link";
@@ -16,7 +16,7 @@ import { experience, photos, principles, profile, writing } from "@/content/site
 const prose = "space-y-4 leading-[1.75] text-muted-foreground";
 
 const tabs = [
-  { id: "work", label: "Work", content: <ProjectCards projects={projects} /> },
+  { id: "work", label: "Work", content: <ProjectShowcase projects={projects} /> },
   {
     id: "experience",
     label: "Experience",

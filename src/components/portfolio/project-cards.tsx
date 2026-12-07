@@ -19,7 +19,7 @@ export function ProjectCards({ projects }: { projects: Project[] }) {
               <h3 className="flex items-center gap-1.5 text-[1.1rem] font-medium text-foreground">
                 {project.title}
                 <ArrowUpRight
-                  className="size-4 -translate-x-1 text-primary opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100"
+                  className="size-4 -translate-x-1 text-primary opacity-0 transition-[opacity,translate] duration-200 ease-[var(--ease-out-soft)] group-hover:translate-x-0 group-hover:opacity-100"
                   aria-hidden="true"
                 />
               </h3>

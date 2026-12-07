@@ -141,3 +141,24 @@
     animation: none;
   }
 }
+
+/* Swapping the project layout: the new view settles in out of a soft blur. */
+@keyframes view-swap {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+.view-swap {
+  animation: view-swap 240ms var(--ease-out-soft) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .view-swap {
+    animation-name: fade-in;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
