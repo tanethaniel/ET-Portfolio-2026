@@ -8,8 +8,8 @@ import type { Photo, PhotoMedium } from "@/types/portfolio";
 
 const MEDIUMS: { value: PhotoMedium; label: string }[] = [
   { value: "film", label: "Film" },
-  { value: "camera", label: "Camera" },
-  { value: "iphone", label: "iPhone" },
+  { value: "video", label: "Video" },
+  { value: "digital", label: "Digital" },
 ];
 
 /** How fast the wall drifts, in px per second. */
@@ -61,7 +61,6 @@ export function GalleryGrid({ photos }: { photos: Photo[] }) {
     () => [...new Set(photos.map((photo) => photo.location).filter((place): place is string => Boolean(place)))],
     [photos],
   );
-  const mediums = MEDIUMS.filter(({ value }) => photos.some((photo) => photo.medium === value));
   const everything = !location && !medium;
   const list = useMemo(
     () =>
@@ -103,7 +102,7 @@ export function GalleryGrid({ photos }: { photos: Photo[] }) {
   return (
     <>
       <div className="mb-5 space-y-2">
-        <FilterRow label="Medium" options={mediums} value={medium} onChange={(value) => setMedium(value as PhotoMedium | null)} />
+        <FilterRow label="Medium" options={MEDIUMS} value={medium} onChange={(value) => setMedium(value as PhotoMedium | null)} />
         <FilterRow
           label="Location"
           options={locations.map((place) => ({ value: place, label: place }))}

@@ -63,7 +63,7 @@ export interface Photo {
   medium?: PhotoMedium;
 }
 
-export type PhotoMedium = "film" | "iphone" | "camera";
+export type PhotoMedium = "film" | "video" | "digital";
 
 export interface Place {
   name: string;
