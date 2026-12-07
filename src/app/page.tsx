@@ -13,7 +13,6 @@ import { WritingList } from "@/components/portfolio/writing-list";
 import { projects } from "@/content/projects";
 import { gallery, photos, principles, profile, writing } from "@/content/site";
 
-const prose = "space-y-4 leading-[1.75] text-muted-foreground";
 
 const tabs = [
   {
@@ -24,12 +23,7 @@ const tabs = [
         <p className="mb-6 text-[1.1rem] font-medium tracking-tight text-foreground">
           Currently building <TextLink href={profile.building.url}>@{profile.building.company}</TextLink>
         </p>
-        <div className={prose}>
-          {[...profile.intro.slice(2), ...profile.about].map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </div>
-        <ul className="mt-6 space-y-2 border-l-2 border-primary/50 pl-4 text-[1.02rem] font-medium tracking-tight text-foreground">
+        <ul className="space-y-2 border-l-2 border-primary/50 pl-4 text-[1.02rem] font-medium tracking-tight text-foreground">
           {profile.beliefs.map((belief) => (
             <li key={belief}>{belief}</li>
           ))}
