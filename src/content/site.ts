@@ -19,6 +19,7 @@ export const profile = {
   intro: [
     "I'm a product builder and storyteller exploring how AI can shape the future of consumer technology.",
     "My love for building products comes from a genuine love for connecting people to solutions, in ways that unlock AHA moments.",
+    "When I'm not building, find me coaching international case teams for UBC, learning new recipes, and sidequesting around the world!",
   ],
   beliefs: [
     "I love creating things that challenge traditional perspectives.",
