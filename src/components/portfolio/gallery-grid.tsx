@@ -189,10 +189,10 @@ function CameraIcon() {
   );
 }
 
-/** A map pin. When its row is hovered, it hops and its shadow shrinks beneath it. */
+/** A map pin. When its row is hovered, it lifts, whirls a full turn and drops back onto its shadow. */
 function PinIcon() {
   return (
-    <svg viewBox="0 0 18 18" className="filter-icon size-[1.2rem]" aria-hidden="true">
+    <svg viewBox="0 0 18 18" className="filter-icon size-[1.2rem] overflow-visible" aria-hidden="true">
       <ellipse className="pin-shadow" cx="9" cy="16" rx="3" ry="1" fill="currentColor" opacity="0.45" />
       <g className="pin-body">
         <path d="M9 1.8a5.2 5.2 0 0 0-5.2 5.2c0 3.6 5.2 7.9 5.2 7.9s5.2-4.3 5.2-7.9A5.2 5.2 0 0 0 9 1.8Z" fill="currentColor" />

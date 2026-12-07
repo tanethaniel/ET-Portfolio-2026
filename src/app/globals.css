@@ -347,8 +347,47 @@
     transform 300ms var(--ease-out-soft),
     opacity 300ms var(--ease-out-soft);
 }
-.filter-icon .pin-shadow {
-  transition-delay: 30ms;
+/* The pin lifts, whirls a full turn, then drops back onto its shadow with a
+   small squash; the shadow shrinks while it's up and spreads as it lands. */
+@keyframes pin-whirl {
+  0% {
+    transform: translateY(0) rotateY(0deg);
+    animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  22% {
+    transform: translateY(-3px) rotateY(0deg);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  62% {
+    transform: translateY(-3px) rotateY(360deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  80% {
+    transform: translateY(0.4px) rotateY(360deg) scale(1.08, 0.9);
+    animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  100% {
+    transform: translateY(0) rotateY(360deg);
+  }
+}
+@keyframes pin-shadow-whirl {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.45;
+  }
+  22%,
+  62% {
+    transform: scaleX(0.6);
+    opacity: 0.22;
+  }
+  80% {
+    transform: scaleX(1.15);
+    opacity: 0.5;
+  }
+}
+.filter-icon .pin-body {
+  transform-origin: center bottom;
 }
 @media (hover: hover) and (pointer: fine) {
   .filter-row:hover .camera-lens {
@@ -358,11 +397,10 @@
     transform: translateY(-1px);
   }
   .filter-row:hover .pin-body {
-    transform: translateY(-1.5px);
+    animation: pin-whirl 820ms both;
   }
   .filter-row:hover .pin-shadow {
-    transform: scaleX(0.65);
-    opacity: 0.25;
+    animation: pin-shadow-whirl 820ms var(--ease-out-soft) both;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -371,6 +409,7 @@
   }
   .filter-row:hover .filter-icon * {
     transform: none;
+    animation: none;
   }
 }
 
