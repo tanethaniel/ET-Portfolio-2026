@@ -33,7 +33,7 @@ const SPIN = 0.006; // degrees per millisecond: a turn a minute
 const TILT = -18; // looks slightly down on the north, where most cities are
 const OPEN_DELAY = 140; // hover intent before a card opens
 const CLOSE_DELAY = 220; // grace to move from a pin onto its card
-const CARD_HALF = 152; // half the card's width plus a margin, to keep it inside
+const CARD_HALF = 184; // half the card's width plus a margin, to keep it inside
 
 type Placement = "above" | "below";
 
@@ -513,7 +513,7 @@ function CityCard({
       style={{ transformOrigin: placement === "below" ? "top center" : "bottom center" }}
       className={cn(
         "travel-card rounded-2xl bg-card/95 p-3 shadow-[0_18px_40px_-18px_rgb(20_24_31/0.45)] ring-1 ring-border backdrop-blur-md",
-        city.photos.length > 0 ? "w-72" : "w-60",
+        city.photos.length >= 4 ? "w-[min(22rem,calc(100vw-2rem))]" : city.photos.length > 0 ? "w-72" : "w-60",
         open ? "pointer-events-auto" : "pointer-events-none",
       )}
     >
@@ -534,7 +534,7 @@ function CityCard({
       </div>
 
       {city.photos.length > 0 ? (
-        <ul className="mt-3 grid grid-cols-3 gap-2 px-0.5 pb-1">
+        <ul className={cn("mt-3 grid gap-2 px-0.5 pb-1", city.photos.length >= 4 ? "grid-cols-4" : "grid-cols-3")}>
           {city.photos.map((photo, i) => (
             <li key={photo.src} className="travel-card-item" style={{ "--i": 1 + i } as React.CSSProperties}>
               {/* A small polaroid, tilted a little, that straightens up on hover. */}

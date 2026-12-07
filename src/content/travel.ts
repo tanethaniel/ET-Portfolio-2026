@@ -41,7 +41,12 @@ export const cities: City[] = [
   { id: "fort-lauderdale", name: "Fort Lauderdale", country: "United States", lat: 26.07, lon: -80.15, photos: [] },
   { id: "honolulu", name: "Honolulu", country: "United States", lat: 21.32, lon: -157.92, photos: [] },
   { id: "maui", name: "Maui", country: "United States", lat: 20.9, lon: -156.43, photos: [] },
-  { id: "mexico-city", name: "Mexico City", country: "Mexico", lat: 19.44, lon: -99.07, photos: [] },
+  { id: "mexico-city", name: "Mexico City", country: "Mexico", lat: 19.44, lon: -99.07, photos: [
+      { src: "/images/places/mexico-city-condesa.webp", alt: "A Mexican flag hung on a cream building, under tangled power lines in warm evening light", caption: "Flag at golden hour", width: 1000, height: 1000 },
+      { src: "/images/places/mexico-city-catrina.webp", alt: "A giant Catrina skeleton in a purple dress in front of the Metropolitan Cathedral", caption: "Catrina at the Zócalo", width: 1000, height: 1000 },
+      { src: "/images/places/mexico-city-sun-stone.webp", alt: "The carved Aztec Sun Stone, lit from above in a dark museum hall", caption: "Sun Stone", width: 1000, height: 1000 },
+      { src: "/images/places/mexico-city-tacos.webp", alt: "Tacos with guacamole and chicharrón on patterned plates, with a beer", caption: "Taco night", width: 1000, height: 1000 },
+    ] },
   { id: "tokyo", name: "Tokyo", country: "Japan", lat: 35.77, lon: 140.39, photos: [] },
   { id: "osaka", name: "Osaka", country: "Japan", lat: 34.43, lon: 135.23, photos: [] },
   { id: "seoul", name: "Seoul", country: "South Korea", lat: 37.46, lon: 126.44, photos: [] },
