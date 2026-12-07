@@ -19,7 +19,11 @@ export interface City {
 }
 
 export const cities: City[] = [
-  { id: "vancouver", name: "Vancouver", country: "Canada", lat: 49.19, lon: -123.18, photos: [] },
+  { id: "vancouver", name: "Vancouver", country: "Canada", lat: 49.19, lon: -123.18, photos: [
+      { src: "/images/places/vancouver-stanley-park.webp", alt: "Stanley Park's trees and the North Shore mountains across calm water under a mackerel sky", caption: "Stanley Park", width: 1000, height: 1000 },
+      { src: "/images/places/vancouver-coal-harbour.webp", alt: "The convention centre lit up beside the harbour, mountains dark against a gold sunset", caption: "Coal Harbour at dusk", width: 1000, height: 1000 },
+      { src: "/images/places/vancouver-grad-day.webp", alt: "Two graduates smiling in front of purple and orange rhododendrons on campus", caption: "Grad day at UBC", width: 1000, height: 1000 },
+    ] },
   { id: "toronto", name: "Toronto", country: "Canada", lat: 43.68, lon: -79.63, photos: [] },
   { id: "calgary", name: "Calgary", country: "Canada", lat: 51.13, lon: -114.01, photos: [] },
   { id: "edmonton", name: "Edmonton", country: "Canada", lat: 53.31, lon: -113.58, photos: [] },
@@ -29,7 +33,11 @@ export const cities: City[] = [
   { id: "seattle", name: "Seattle", country: "United States", lat: 47.45, lon: -122.31, photos: [] },
   { id: "portland", name: "Portland", country: "United States", lat: 45.59, lon: -122.6, photos: [] },
   { id: "los-angeles", name: "Los Angeles", country: "United States", lat: 33.94, lon: -118.41, photos: [] },
-  { id: "new-york", name: "New York", country: "United States", lat: 40.64, lon: -73.78, photos: [] },
+  { id: "new-york", name: "New York", country: "United States", lat: 40.64, lon: -73.78, photos: [
+      { src: "/images/places/new-york-fire-escapes.webp", alt: "Red brick walk-ups with green fire escapes in late afternoon light", caption: "Fire escapes", width: 1000, height: 1000 },
+      { src: "/images/places/new-york-times-square.webp", alt: "Looking up between towers and billboards in Times Square", caption: "Times Square", width: 1000, height: 1000 },
+      { src: "/images/places/new-york-little-island.webp", alt: "Little Island's tulip-shaped piers with the downtown skyline at sunset", caption: "Little Island at dusk", width: 1000, height: 1000 },
+    ] },
   { id: "fort-lauderdale", name: "Fort Lauderdale", country: "United States", lat: 26.07, lon: -80.15, photos: [] },
   { id: "honolulu", name: "Honolulu", country: "United States", lat: 21.32, lon: -157.92, photos: [] },
   { id: "maui", name: "Maui", country: "United States", lat: 20.9, lon: -156.43, photos: [] },
