@@ -52,7 +52,8 @@ const views: { value: View; label: string; Icon: () => React.JSX.Element }[] = [
 export function ProjectShowcase({ projects }: { projects: Project[] }) {
   const [view, setView] = useState<View>("list");
   const [expanded, setExpanded] = useState(false);
-  const shown = expanded ? projects : projects.slice(0, INITIAL_COUNT);
+  // The list is compact enough to show everything; the grid starts with a few.
+  const shown = view === "list" || expanded ? projects : projects.slice(0, INITIAL_COUNT);
 
   return (
     <div>
@@ -85,7 +86,7 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
         {view === "list" ? <ProjectRows projects={shown} /> : <ProjectCards projects={shown} />}
       </div>
 
-      {projects.length > INITIAL_COUNT && !expanded ? (
+      {view === "grid" && projects.length > INITIAL_COUNT && !expanded ? (
         <div className="mt-6 flex justify-center">
           <button
             type="button"
@@ -104,8 +105,8 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
 function ProjectRows({ projects }: { projects: Project[] }) {
   return (
     <ul className="-mx-3 space-y-1">
-      {projects.map((project, i) => (
-        <ProjectRow key={project.slug} project={project} className={i >= INITIAL_COUNT ? "view-swap" : undefined} />
+      {projects.map((project) => (
+        <ProjectRow key={project.slug} project={project} />
       ))}
     </ul>
   );

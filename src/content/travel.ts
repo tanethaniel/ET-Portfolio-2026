@@ -24,7 +24,10 @@ export const cities: City[] = [
       { src: "/images/places/vancouver-coal-harbour.webp", alt: "The convention centre lit up beside the harbour, mountains dark against a gold sunset", caption: "Coal Harbour at dusk", width: 1000, height: 1000 },
       { src: "/images/places/vancouver-grad-day.webp", alt: "Two graduates smiling in front of purple and orange rhododendrons on campus", caption: "Grad day at UBC", width: 1000, height: 1000 },
     ] },
-  { id: "toronto", name: "Toronto", country: "Canada", lat: 43.68, lon: -79.63, photos: [] },
+  { id: "toronto", name: "Toronto", country: "Canada", lat: 43.68, lon: -79.63, photos: [
+      { src: "/images/places/toronto-st-andrews.webp", alt: "Three friends with suitcases reflected in a mirrored facade, St. Andrew's Church behind them", caption: "Mirror on King St", width: 1000, height: 1000 },
+      { src: "/images/places/toronto-raptors.webp", alt: "The Raptors playing Detroit at Scotiabank Arena, seen from the upper deck", caption: "Raptors game", width: 1000, height: 1000 },
+    ] },
   { id: "calgary", name: "Calgary", country: "Canada", lat: 51.13, lon: -114.01, photos: [] },
   { id: "edmonton", name: "Edmonton", country: "Canada", lat: 53.31, lon: -113.58, photos: [] },
   { id: "montreal", name: "Montréal", country: "Canada", lat: 45.47, lon: -73.74, photos: [
@@ -45,7 +48,7 @@ export const cities: City[] = [
       { src: "/images/places/new-york-times-square.webp", alt: "Looking up between towers and billboards in Times Square", caption: "Times Square", width: 1000, height: 1000 },
       { src: "/images/places/new-york-little-island.webp", alt: "Little Island's tulip-shaped piers with the downtown skyline at sunset", caption: "Little Island at dusk", width: 1000, height: 1000 },
     ] },
-  { id: "fort-lauderdale", name: "Fort Lauderdale", country: "United States", lat: 26.07, lon: -80.15, photos: [] },
+  { id: "miami", name: "Miami", country: "United States", lat: 25.79, lon: -80.29, photos: [] },
   { id: "honolulu", name: "Honolulu", country: "United States", lat: 21.32, lon: -157.92, photos: [] },
   { id: "maui", name: "Maui", country: "United States", lat: 20.9, lon: -156.43, photos: [] },
   { id: "mexico-city", name: "Mexico City", country: "Mexico", lat: 19.44, lon: -99.07, photos: [
@@ -105,7 +108,7 @@ export const routes: [string, string][] = [
   ["cebu", "manila"],
   ["cebu", "siargao"],
   ["edmonton", "vancouver"],
-  ["fort-lauderdale", "toronto"],
+  ["miami", "toronto"],
   ["hanoi", "manila"],
   ["hong-kong", "jakarta"],
   ["hong-kong", "vancouver"],
