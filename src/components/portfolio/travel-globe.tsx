@@ -473,7 +473,6 @@ export function TravelGlobe() {
         <span>
           <span className="tabular-nums text-foreground">{cities.length}</span> cities
         </span>
-        <span>Drag to spin · hover a pin to see photos</span>
       </figcaption>
     </figure>
   );
