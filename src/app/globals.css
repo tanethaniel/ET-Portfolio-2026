@@ -143,9 +143,22 @@
 .tab-panel:not([hidden]) {
   animation: tab-in 180ms var(--ease-out-soft) both;
 }
+/* The tab being left lies over the incoming one and fades out quickly. */
+@keyframes tab-out {
+  to {
+    opacity: 0;
+  }
+}
+.tab-panel.tab-panel-leaving:not([hidden]) {
+  padding-top: 0.75rem;
+  animation: tab-out 120ms ease-out both;
+}
 @media (prefers-reduced-motion: reduce) {
   .tab-panel:not([hidden]) {
     animation: none;
+  }
+  .tab-panel.tab-panel-leaving:not([hidden]) {
+    display: none;
   }
 }
 
@@ -230,7 +243,8 @@
     translate 0s linear 310ms,
     opacity 0s linear 310ms;
 }
-.group:focus-visible .peek-card {
+.peek-row:has(a:focus-visible) .peek-card,
+.peek-row[data-pinned] .peek-card {
   translate: 0 0;
   opacity: 1;
   transition:
@@ -238,7 +252,7 @@
     opacity 300ms ease-out calc(350ms + var(--d));
 }
 @media (hover: hover) and (pointer: fine) {
-  .group:hover .peek-card {
+  .peek-row:hover .peek-card {
     translate: 0 0;
     opacity: 1;
     transition:
@@ -248,8 +262,9 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .peek-card,
-  .group:hover .peek-card,
-  .group:focus-visible .peek-card {
+  .peek-row:hover .peek-card,
+  .peek-row:has(a:focus-visible) .peek-card,
+  .peek-row[data-pinned] .peek-card {
     translate: none;
     transition-property: opacity;
   }

@@ -221,7 +221,9 @@ export function LayoutMorphOverlay() {
       const bg = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g);
       if (bg && bg.length >= 3) paper = `${bg[0]} ${bg[1]} ${bg[2]}`;
       const glow = readRgb("--field-glow", "190 160 110");
-      tileStyles = Array.from({ length: LEVELS }, (_, i) => `rgb(${paper} / ${(0.25 + (i / (LEVELS - 1)) * 0.75).toFixed(3)})`);
+      // A light veil, not a solid patch: over photos a solid tile reads as a white mosaic,
+      // while over text it vanishes, so a veil keeps the morph the same on every tab.
+      tileStyles = Array.from({ length: LEVELS }, (_, i) => `rgb(${paper} / ${(0.08 + (i / (LEVELS - 1)) * 0.37).toFixed(3)})`);
       bitStyles = Array.from({ length: LEVELS }, (_, i) => `rgb(${glow} / ${(0.12 + (i / (LEVELS - 1)) * 0.33).toFixed(3)})`);
       resize();
       const detail = (event as CustomEvent<LayoutMorph>).detail;

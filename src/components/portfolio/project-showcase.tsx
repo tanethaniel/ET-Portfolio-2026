@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, ArrowUpRight, FileText, Hash } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, FileText, Hash } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/types/portfolio";
 import { ProjectCards } from "./project-cards";
@@ -105,54 +105,79 @@ function ProjectRows({ projects }: { projects: Project[] }) {
   return (
     <ul className="-mx-3 space-y-1">
       {projects.map((project, i) => (
-        <li key={project.slug} className={i >= INITIAL_COUNT ? "view-swap" : undefined}>
-          <ProjectRow project={project} />
-        </li>
+        <ProjectRow key={project.slug} project={project} className={i >= INITIAL_COUNT ? "view-swap" : undefined} />
       ))}
     </ul>
   );
 }
 
-function ProjectRow({ project }: { project: Project }) {
-  return (
-    <Link
-      href={`/projects/${project.slug}`}
-      className="group block rounded-2xl px-3 py-2.5 transition-colors duration-300 hover:bg-secondary/80 focus-visible:bg-secondary/80 focus-visible:outline-2 focus-visible:outline-ring"
-    >
-      <div className="flex items-start gap-3.5">
-        <ProjectIcon
-          project={project}
-          className="mt-0.5 size-10 shrink-0 rounded-[0.7rem] ring-1 ring-border/70 shadow-[0_1px_2px_rgb(20_24_31/0.08)]"
-        />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-baseline justify-between gap-3">
-            <h3 className="truncate text-[0.95rem] font-medium text-foreground">{project.title}</h3>
-            <span className="flex shrink-0 items-center gap-1.5 text-xs text-faint">
-              <span className="text-primary">{project.type}</span>
-              <span aria-hidden="true">·</span>
-              <span className="tabular-nums">{project.date}</span>
-              <ArrowUpRight
-                aria-hidden="true"
-                className="size-3.5 -translate-x-0.5 text-foreground opacity-0 transition-[opacity,translate] duration-300 ease-[var(--ease-out-soft)] group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
-              />
-            </span>
-          </div>
-          <p className="mt-0.5 line-clamp-2 text-[0.85rem] leading-relaxed text-muted-foreground sm:line-clamp-1">
-            {project.description}
-          </p>
-        </div>
-      </div>
+/**
+ * A project row. Hovering (or focusing) it opens a peek of detail cards; the
+ * chevron pins the peek open so it stays put when the pointer leaves, and is
+ * how touch screens open it at all.
+ */
+function ProjectRow({ project, className }: { project: Project; className?: string }) {
+  const [pinned, setPinned] = useState(false);
+  const peekId = `peek-${project.slug}`;
 
-      {/* Peek: the row opens and a fan of detail cards rises into view. */}
-      <div
-        aria-hidden="true"
-        className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-[var(--ease-out-soft)] group-hover:grid-rows-[1fr] group-focus-visible:grid-rows-[1fr] motion-reduce:transition-none"
+  return (
+    <li data-pinned={pinned || undefined} className={cn("peek-row group/row relative", className)}>
+      <Link
+        href={`/projects/${project.slug}`}
+        className="block rounded-2xl px-3 py-2.5 transition-colors duration-300 group-hover/row:bg-secondary/80 group-data-[pinned]/row:bg-secondary/60 focus-visible:bg-secondary/80 focus-visible:outline-2 focus-visible:outline-ring"
       >
-        <div className="min-h-0 overflow-hidden">
-          <PeekCards project={project} />
+        <div className="flex items-start gap-3.5">
+          <ProjectIcon
+            project={project}
+            className="mt-0.5 size-10 shrink-0 rounded-[0.7rem] ring-1 ring-border/70 shadow-[0_1px_2px_rgb(20_24_31/0.08)]"
+          />
+          <div className="min-w-0 flex-1 pr-8">
+            <div className="flex items-baseline justify-between gap-3">
+              <h3 className="truncate text-[0.95rem] font-medium text-foreground">{project.title}</h3>
+              <span className="flex shrink-0 items-center gap-1.5 text-xs text-faint">
+                <span className="text-primary">{project.type}</span>
+                <span aria-hidden="true">·</span>
+                <span className="tabular-nums">{project.date}</span>
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="size-3.5 -translate-x-0.5 text-foreground opacity-0 transition-[opacity,translate] duration-300 ease-[var(--ease-out-soft)] group-hover/row:translate-x-0 group-hover/row:opacity-100 group-has-[a:focus-visible]/row:translate-x-0 group-has-[a:focus-visible]/row:opacity-100"
+                />
+              </span>
+            </div>
+            <p className="mt-0.5 line-clamp-2 text-[0.85rem] leading-relaxed text-muted-foreground sm:line-clamp-1">
+              {project.description}
+            </p>
+          </div>
         </div>
-      </div>
-    </Link>
+
+        {/* Peek: the row opens and a fan of detail cards rises into view. */}
+        <div
+          id={peekId}
+          aria-hidden="true"
+          className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-[var(--ease-out-soft)] group-hover/row:grid-rows-[1fr] group-has-[a:focus-visible]/row:grid-rows-[1fr] group-data-[pinned]/row:grid-rows-[1fr] motion-reduce:transition-none"
+        >
+          <div className="min-h-0 overflow-hidden">
+            <PeekCards project={project} />
+          </div>
+        </div>
+      </Link>
+
+      <button
+        type="button"
+        onClick={() => setPinned((open) => !open)}
+        aria-expanded={pinned}
+        aria-controls={peekId}
+        aria-label={pinned ? `Close ${project.title} details` : `Keep ${project.title} details open`}
+        title={pinned ? "Close" : "Keep open"}
+        className="absolute top-2 right-1.5 grid size-7 place-items-center rounded-full text-faint transition-[color,background-color,scale] duration-200 ease-[var(--ease-out-soft)] hover:bg-background/80 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.96] data-[pinned]:text-foreground"
+        data-pinned={pinned || undefined}
+      >
+        <ChevronDown
+          aria-hidden="true"
+          className={cn("size-4 transition-[rotate] duration-300 ease-[var(--ease-out-soft)]", pinned && "rotate-180")}
+        />
+      </button>
+    </li>
   );
 }
 

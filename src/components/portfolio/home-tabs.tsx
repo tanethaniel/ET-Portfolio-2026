@@ -1,7 +1,7 @@
 "use client";
 
 import { SegmentedControl } from "glisse";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export interface Tab {
   id: string;
@@ -15,11 +15,22 @@ export interface Tab {
  */
 export function HomeTabs({ tabs }: { tabs: Tab[] }) {
   const [active, setActive] = useState(tabs[0].id);
+  // The tab being left fades out over the incoming one, so the swap never shows a blank frame.
+  const [leaving, setLeaving] = useState<string | null>(null);
+
+  const activeRef = useRef(active);
+
+  const show = (id: string) => {
+    if (id === activeRef.current) return;
+    setLeaving(activeRef.current);
+    activeRef.current = id;
+    setActive(id);
+  };
 
   useEffect(() => {
     const fromHash = () => {
       const id = window.location.hash.slice(1);
-      if (tabs.some((tab) => tab.id === id)) setActive(id);
+      if (tabs.some((tab) => tab.id === id)) show(id);
     };
     fromHash();
     window.addEventListener("hashchange", fromHash);
@@ -27,7 +38,7 @@ export function HomeTabs({ tabs }: { tabs: Tab[] }) {
   }, [tabs]);
 
   const select = (id: string) => {
-    setActive(id);
+    show(id);
     history.replaceState(null, "", id === tabs[0].id ? window.location.pathname : `#${id}`);
   };
 
@@ -43,17 +54,25 @@ export function HomeTabs({ tabs }: { tabs: Tab[] }) {
         />
       </div>
 
-      {tabs.map((tab) => (
-        <section
-          key={tab.id}
-          id={`panel-${tab.id}`}
-          aria-label={tab.label}
-          hidden={tab.id !== active}
-          className="tab-panel pt-3"
-        >
-          {tab.content}
-        </section>
-      ))}
+      <div className="relative">
+        {tabs.map((tab) => {
+          const isLeaving = tab.id === leaving && tab.id !== active;
+          return (
+            <section
+              key={tab.id}
+              id={`panel-${tab.id}`}
+              aria-label={tab.label}
+              hidden={tab.id !== active && !isLeaving}
+              inert={isLeaving || undefined}
+              aria-hidden={isLeaving || undefined}
+              onAnimationEnd={isLeaving ? (event) => event.target === event.currentTarget && setLeaving(null) : undefined}
+              className={isLeaving ? "tab-panel tab-panel-leaving pointer-events-none absolute inset-x-0 top-0" : "tab-panel pt-3"}
+            >
+              {tab.content}
+            </section>
+          );
+        })}
+      </div>
     </div>
   );
 }
