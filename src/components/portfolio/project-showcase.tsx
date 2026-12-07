@@ -147,7 +147,7 @@ function ProjectRow({ project }: { project: Project }) {
       {/* Peek: the row opens and a fan of detail cards rises into view. */}
       <div
         aria-hidden="true"
-        className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-[var(--ease-out-soft)] group-hover:grid-rows-[1fr] group-focus-visible:grid-rows-[1fr] motion-reduce:transition-none"
+        className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-[250ms] ease-[var(--ease-out-soft)] group-hover:grid-rows-[1fr] group-focus-visible:grid-rows-[1fr] motion-reduce:transition-none"
       >
         <div className="min-h-0 overflow-hidden">
           <PeekCards project={project} />
@@ -157,12 +157,15 @@ function ProjectRow({ project }: { project: Project }) {
   );
 }
 
-/** Rotation and offset of each card in the fan, left to right. */
+/**
+ * Where each card sits in the fan, left to right: sideways offset, drop below
+ * the arc's top, tilt, stacking order, and its turn in the rise (center first).
+ */
 const fan = [
-  "-translate-x-[170%] rotate-[-7deg] delay-0",
-  "-translate-x-[90%] rotate-[-2deg] delay-[35ms]",
-  "-translate-x-[10%] rotate-[3deg] delay-[70ms]",
-  "translate-x-[70%] rotate-[8deg] delay-[105ms]",
+  { x: "-168px", y: "14px", r: "-7deg", z: 1, d: "70ms" },
+  { x: "-58px", y: "0px", r: "-2deg", z: 4, d: "0ms" },
+  { x: "52px", y: "4px", r: "3deg", z: 3, d: "35ms" },
+  { x: "160px", y: "16px", r: "8deg", z: 2, d: "105ms" },
 ];
 
 function PeekCards({ project }: { project: Project }) {
@@ -171,7 +174,7 @@ function PeekCards({ project }: { project: Project }) {
   const cards = [
     <div key="shot" className="relative size-full bg-secondary">
       {shot ? (
-        <Image src={shot} alt="" fill sizes="144px" className="object-cover object-top" />
+        <Image src={shot} alt="" fill sizes="136px" className="object-cover object-top" />
       ) : (
         <span className="grid size-full place-items-center text-lg font-semibold text-primary/70">
           {project.title.charAt(0)}
@@ -199,15 +202,20 @@ function PeekCards({ project }: { project: Project }) {
   ];
 
   return (
-    <div className="relative mx-auto h-[4.5rem] max-w-[22rem]">
+    <div className="peek-fan relative h-[5.5rem]">
       {cards.map((card, i) => (
         <div
           key={card.key}
-          className={cn(
-            "absolute top-3 left-1/2 h-24 w-[7.5rem] overflow-hidden rounded-xl bg-card ring-1 ring-border/70 shadow-[0_6px_18px_-10px_rgb(20_24_31/0.35)]",
-            "translate-y-10 opacity-0 transition-[translate,opacity] duration-300 ease-[var(--ease-out-soft)] group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:translate-y-0 motion-reduce:transition-[opacity]",
-            fan[i],
-          )}
+          className="peek-card h-28 w-[8.5rem] overflow-hidden rounded-xl bg-card ring-1 ring-border/70 shadow-[0_8px_20px_-12px_rgb(20_24_31/0.4)]"
+          style={
+            {
+              "--x": fan[i].x,
+              "--y": fan[i].y,
+              "--r": fan[i].r,
+              "--d": fan[i].d,
+              zIndex: fan[i].z,
+            } as React.CSSProperties
+          }
         >
           {card}
         </div>

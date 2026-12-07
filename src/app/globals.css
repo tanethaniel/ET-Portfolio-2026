@@ -202,3 +202,48 @@
     transform: none;
   }
 }
+
+/*
+ * Project row peek. The row opens first; then the cards rise into a tilted
+ * fan, center card first. On the way out they hold still while the row
+ * closes over them, and only reset once hidden.
+ */
+.peek-fan {
+  perspective: 900px;
+  mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
+}
+.peek-card {
+  position: absolute;
+  top: 0.75rem;
+  left: 50%;
+  transform: translateX(calc(-50% + var(--x))) translateY(var(--y)) rotate(var(--r)) rotateX(6deg);
+  translate: 0 3.5rem;
+  opacity: 0;
+  transition:
+    translate 0s linear 260ms,
+    opacity 0s linear 260ms;
+}
+.group:focus-visible .peek-card {
+  translate: 0 0;
+  opacity: 1;
+  transition:
+    translate 450ms var(--ease-out-soft) calc(120ms + var(--d)),
+    opacity 250ms ease-out calc(120ms + var(--d));
+}
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .peek-card {
+    translate: 0 0;
+    opacity: 1;
+    transition:
+      translate 450ms var(--ease-out-soft) calc(120ms + var(--d)),
+      opacity 250ms ease-out calc(120ms + var(--d));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .peek-card,
+  .group:hover .peek-card,
+  .group:focus-visible .peek-card {
+    translate: none;
+    transition-property: opacity;
+  }
+}
