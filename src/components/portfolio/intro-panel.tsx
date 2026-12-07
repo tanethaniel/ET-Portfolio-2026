@@ -17,7 +17,7 @@ export function IntroPanel() {
         Dreaming about <Typewriter words={profile.dreamingAbout} />
       </p>
 
-      <ul className="mt-6 space-y-2 border-l-2 border-primary/50 pl-4 text-[1rem] leading-relaxed font-medium tracking-tight text-foreground">
+      <ul className="mt-6 space-y-2 text-[1rem] leading-relaxed font-medium tracking-tight text-foreground">
         {profile.beliefs.map((belief) => (
           <li key={belief}>{belief}</li>
         ))}
