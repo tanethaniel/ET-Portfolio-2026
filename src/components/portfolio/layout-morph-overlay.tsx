@@ -3,10 +3,12 @@
 import { useEffect, useRef } from "react";
 import type { LayoutMorph } from "./layout-toggle";
 
-// The page is eaten in bites the size of four bits (two across, two down).
-const BITE_W = 18;
-const BITE_H = 24;
-const FONT = '500 8px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+// The page is eaten in bites of nine small, tightly packed bits (three across, three down).
+const BIT_W = 6;
+const BIT_H = 8;
+const BITE_W = BIT_W * 3;
+const BITE_H = BIT_H * 3;
+const FONT = '500 6px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 const LEVELS = 6;
 /** Shares of the morph's duration: a bite turns to bits over WARN before it is eaten, and fades over GONE after. */
 const WARN = 0.07;
@@ -166,7 +168,7 @@ export function LayoutMorphOverlay() {
             const near = 1 - (-age - WARN) / (CRUMBS - WARN);
             const level = Math.floor(near * 2.99);
             const ch = hash(i * 7919 + tick) & 1 ? "1" : "0";
-            bits[level].push({ x: x + 4.5 + (seed % 2) * 9, y: y + 6 + ((seed >> 3) % 2) * 12, ch });
+            bits[level].push({ x: x + BIT_W / 2 + (seed % 3) * BIT_W, y: y + BIT_H / 2 + ((seed >> 3) % 3) * BIT_H, ch });
             continue;
           }
 
@@ -174,11 +176,11 @@ export function LayoutMorphOverlay() {
           const strength = age < 0 ? 1 - -age / WARN : (1 - age / GONE) ** 1.4;
           const level = Math.min(LEVELS - 1, Math.floor(strength * LEVELS));
           tiles[level].push({ x, y });
-          for (let k = 0; k < 4; k++) {
+          for (let k = 0; k < 9; k++) {
             // Some bits in a bite drop out first, so it breaks up as it fades.
-            if (age > 0 && ((seed >> (k * 3)) % 7) / 7 > strength + 0.15) continue;
+            if (age > 0 && (hash(seed + k) % 7) / 7 > strength + 0.15) continue;
             const ch = hash(i * 31 + k * 7919 + tick) & 1 ? "1" : "0";
-            bits[level].push({ x: x + 4.5 + (k % 2) * 9, y: y + 6 + Math.floor(k / 2) * 12, ch });
+            bits[level].push({ x: x + BIT_W / 2 + (k % 3) * BIT_W, y: y + BIT_H / 2 + Math.floor(k / 3) * BIT_H, ch });
           }
         }
       }
@@ -197,7 +199,7 @@ export function LayoutMorphOverlay() {
         // The freshest bites glow softly.
         const lit = b >= LEVELS - 2;
         ctx.shadowColor = lit ? bitStyles[LEVELS - 1] : "transparent";
-        ctx.shadowBlur = lit ? 6 : 0;
+        ctx.shadowBlur = lit ? 4 : 0;
         for (const g of bucket) ctx.fillText(g.ch, g.x, g.y);
       });
       ctx.shadowBlur = 0;
@@ -220,7 +222,7 @@ export function LayoutMorphOverlay() {
       if (bg && bg.length >= 3) paper = `${bg[0]} ${bg[1]} ${bg[2]}`;
       const glow = readRgb("--field-glow", "190 160 110");
       tileStyles = Array.from({ length: LEVELS }, (_, i) => `rgb(${paper} / ${(0.25 + (i / (LEVELS - 1)) * 0.75).toFixed(3)})`);
-      bitStyles = Array.from({ length: LEVELS }, (_, i) => `rgb(${glow} / ${(0.3 + (i / (LEVELS - 1)) * 0.6).toFixed(3)})`);
+      bitStyles = Array.from({ length: LEVELS }, (_, i) => `rgb(${glow} / ${(0.12 + (i / (LEVELS - 1)) * 0.33).toFixed(3)})`);
       resize();
       const detail = (event as CustomEvent<LayoutMorph>).detail;
       plan(detail);
