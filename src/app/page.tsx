@@ -37,7 +37,6 @@ const tabs = [
     ),
   },
   { id: "work", label: "Work", content: <ProjectShowcase projects={projects} /> },
-  { id: "gallery", label: "Gallery", content: <GalleryGrid photos={gallery} /> },
   {
     id: "writing",
     label: "Writing",
@@ -50,6 +49,7 @@ const tabs = [
       </>
     ),
   },
+  { id: "gallery", label: "Gallery", content: <GalleryGrid photos={gallery} /> },
 ];
 
 export default function Home() {
