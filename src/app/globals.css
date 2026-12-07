@@ -339,6 +339,41 @@
   display: none;
 }
 
+/* Gallery filter icons: each plays a small move while its row is hovered. */
+.filter-icon * {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 300ms var(--ease-out-soft),
+    opacity 300ms var(--ease-out-soft);
+}
+.filter-icon .pin-shadow {
+  transition-delay: 30ms;
+}
+@media (hover: hover) and (pointer: fine) {
+  .filter-row:hover .camera-lens {
+    transform: scale(0.62);
+  }
+  .filter-row:hover .camera-flash {
+    transform: translateY(-1px);
+  }
+  .filter-row:hover .pin-body {
+    transform: translateY(-1.5px);
+  }
+  .filter-row:hover .pin-shadow {
+    transform: scaleX(0.65);
+    opacity: 0.25;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .filter-icon * {
+    transition: none;
+  }
+  .filter-row:hover .filter-icon * {
+    transform: none;
+  }
+}
+
 /* Gallery wall: columns drift past forever, fading out at the top and bottom
    edges. It holds still under the pointer or focus, so a photo is easy to pick. */
 .gallery-drift {

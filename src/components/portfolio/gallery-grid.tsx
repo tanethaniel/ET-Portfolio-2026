@@ -102,9 +102,10 @@ export function GalleryGrid({ photos }: { photos: Photo[] }) {
   return (
     <>
       <div className="mb-5 space-y-2">
-        <FilterRow label="Medium" options={MEDIUMS} value={medium} onChange={(value) => setMedium(value as PhotoMedium | null)} />
+        <FilterRow label="Medium" icon={<CameraIcon />} options={MEDIUMS} value={medium} onChange={(value) => setMedium(value as PhotoMedium | null)} />
         <FilterRow
           label="Location"
+          icon={<PinIcon />}
           options={locations.map((place) => ({ value: place, label: place }))}
           value={location}
           onChange={setLocation}
@@ -177,21 +178,49 @@ export function GalleryGrid({ photos }: { photos: Photo[] }) {
   );
 }
 
+/** A camera. When its row is hovered, the lens stops down and the flash lifts. */
+function CameraIcon() {
+  return (
+    <svg viewBox="0 0 18 18" className="filter-icon size-[1.2rem]" aria-hidden="true">
+      <rect className="camera-flash" x="6" y="3" width="6" height="3" rx="1" fill="currentColor" />
+      <rect x="2" y="5" width="14" height="10" rx="2.2" fill="currentColor" />
+      <circle className="camera-lens" cx="9" cy="10" r="2.9" fill="var(--background)" />
+    </svg>
+  );
+}
+
+/** A map pin. When its row is hovered, it hops and its shadow shrinks beneath it. */
+function PinIcon() {
+  return (
+    <svg viewBox="0 0 18 18" className="filter-icon size-[1.2rem]" aria-hidden="true">
+      <ellipse className="pin-shadow" cx="9" cy="16" rx="3" ry="1" fill="currentColor" opacity="0.45" />
+      <g className="pin-body">
+        <path d="M9 1.8a5.2 5.2 0 0 0-5.2 5.2c0 3.6 5.2 7.9 5.2 7.9s5.2-4.3 5.2-7.9A5.2 5.2 0 0 0 9 1.8Z" fill="currentColor" />
+        <circle cx="9" cy="7" r="1.9" fill="var(--background)" />
+      </g>
+    </svg>
+  );
+}
+
 function FilterRow<T extends string>({
   label,
+  icon,
   options,
   value,
   onChange,
 }: {
   label: string;
+  icon: React.ReactNode;
   options: { value: T; label: string }[];
   value: T | null;
   onChange: (value: T | null) => void;
 }) {
   const choices: { value: T | null; label: string }[] = [{ value: null, label: "All" }, ...options];
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap items-center gap-1.5">
-      <span className="mr-1 w-16 text-[0.75rem] text-faint">{label}</span>
+    <div role="radiogroup" aria-label={label} className="filter-row flex flex-wrap items-center gap-1.5">
+      <span title={label} className="mr-1.5 grid size-7 place-items-center text-faint">
+        {icon}
+      </span>
       {choices.map((choice) => {
         const selected = choice.value === value;
         return (
