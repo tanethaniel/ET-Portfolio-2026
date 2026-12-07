@@ -2,9 +2,9 @@ import type { Photo, Place, Post, Role, SocialLink } from "@/types/portfolio";
 
 export const profile = {
   name: "Ethaniel Tan",
-  title: "Product Manager & Founder",
+  title: "Product Builder & Storyteller",
   description:
-    "Ethaniel Tan is a Product Manager and aspiring founder designing AI-powered products that help people work smarter and live better.",
+    "Ethaniel Tan is a product builder and storyteller designing AI-powered products that help people work smarter and live better.",
   email: "contact.ethanieltan@gmail.com",
   dreamingAbout: [
     "Entrepreneurship",
@@ -17,7 +17,7 @@ export const profile = {
     "Travel",
   ],
   intro: [
-    "I'm a Product Manager and aspiring Founder exploring how AI can shape the future of consumer technology.",
+    "I'm a product builder and storyteller exploring how AI can shape the future of consumer technology.",
     "My love for building products comes from a genuine love for connecting people to solutions, in ways that unlock AHA moments.",
     "Over the years, I've sharpened my passion for building solutions by building a deep understanding of human problems, strategic thinking, and an affinity for data.",
     "That love for building, paired with a healthy dose of storytelling, led me into Product Management and fuels my journey toward founding something of my own.",

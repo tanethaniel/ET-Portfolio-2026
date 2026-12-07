@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   icons: { icon: "/favicon.png" },
   openGraph: {
     title: `${profile.name} — ${profile.title}`,
-    description: "Product Manager and aspiring founder designing AI-powered products.",
+    description: "Product builder and storyteller designing AI-powered products.",
     type: "website",
   },
   twitter: { card: "summary_large_image" },
