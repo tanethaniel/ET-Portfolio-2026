@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Syne } from "next/font/google";
+import { Inter } from "next/font/google";
 import { BinaryFieldBackground } from "@/components/portfolio/binary-field-background";
 import { profile } from "@/content/site";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const syne = Syne({ variable: "--font-syne", subsets: ["latin"], weight: ["500", "600", "700"] });
 
 export const metadata: Metadata = {
   title: { default: `${profile.name} — ${profile.title}`, template: `%s — ${profile.name}` },
@@ -30,7 +29,7 @@ const layoutScript = `try{if(localStorage.getItem("layout")==="stacked")document
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-theme="light" className={`${inter.variable} ${syne.variable} antialiased`} suppressHydrationWarning>
+    <html lang="en" data-theme="light" className={`${inter.variable} antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: layoutScript }} />
       </head>

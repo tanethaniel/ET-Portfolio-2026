@@ -36,7 +36,7 @@ const tabs = [
             <p key={paragraph}>{paragraph}</p>
           ))}
         </div>
-        <ul className="mt-6 space-y-2 border-l-2 border-primary/50 pl-4 font-heading text-[1.02rem] font-medium tracking-tight text-foreground">
+        <ul className="mt-6 space-y-2 border-l-2 border-primary/50 pl-4 text-[1.02rem] font-medium tracking-tight text-foreground">
           {profile.beliefs.map((belief) => (
             <li key={belief}>{belief}</li>
           ))}

@@ -15,7 +15,7 @@ export function ExperienceList({ roles }: { roles: Role[] }) {
           />
           <div className="flex items-baseline justify-between gap-4">
             <h3 className="font-medium text-foreground">{role.company}</h3>
-            <span className="font-mono text-xs text-faint tabular-nums">{role.year}</span>
+            <span className="text-xs text-faint tabular-nums">{role.year}</span>
           </div>
           <p className="text-[0.92rem] text-muted-foreground">
             {role.title}

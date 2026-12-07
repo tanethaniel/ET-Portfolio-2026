@@ -36,7 +36,7 @@ Ethaniel Tan's personal portfolio: an original single-column Next.js site. It st
 
 ## Design Principles
 - **Content lives in data** — edit `src/content/site.ts` and `src/content/projects.ts`, not components
-- **Brand** — Syne headings, Inter body, warm paper background, sage green accent (tokens in `src/app/globals.css`)
+- **Brand** — Inter throughout (tabular figures for dates), warm paper background, sage green accent (tokens in `src/app/globals.css`)
 - **Calm motion** — every animation respects `prefers-reduced-motion`
 - **Beauty-first** — every pixel matters
 

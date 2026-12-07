@@ -10,7 +10,7 @@ export function PageShell({ children }: { children: React.ReactNode }) {
         <header className="flex h-16 items-center">
           <Link
             href="/"
-            className="flex items-center gap-2 font-heading text-[0.95rem] font-semibold tracking-tight text-foreground"
+            className="flex items-center gap-2 text-[0.95rem] font-semibold tracking-tight text-foreground"
           >
             <span aria-hidden="true" className="size-2 rounded-full bg-primary" />
             {profile.name}

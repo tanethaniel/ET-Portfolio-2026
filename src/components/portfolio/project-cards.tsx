@@ -24,7 +24,7 @@ export function ProjectCards({ projects }: { projects: Project[] }) {
                 />
               </h3>
               <span className="shrink-0 text-xs text-faint">
-                <span className="text-primary">{project.type}</span> · <span className="font-mono tabular-nums">{project.date}</span>
+                <span className="text-primary">{project.type}</span> · <span className="tabular-nums">{project.date}</span>
               </span>
             </div>
             <p className="mt-1.5 px-1 leading-relaxed text-muted-foreground">{project.description}</p>

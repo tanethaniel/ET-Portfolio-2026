@@ -35,7 +35,7 @@ export function CaseStudy({ project, next }: CaseStudyProps) {
           {project.type}
           <span className="text-faint"> · {project.date}</span>
         </p>
-        <h1 className="mt-2 font-heading text-[2rem] leading-[1.15] font-semibold tracking-[-0.02em] text-foreground sm:text-[2.4rem]">
+        <h1 className="mt-2 text-[2rem] leading-[1.15] font-semibold tracking-[-0.02em] text-foreground sm:text-[2.4rem]">
           {project.title}
         </h1>
         <p className="mt-3 text-[1.05rem] leading-relaxed text-muted-foreground">{project.description}</p>
@@ -71,7 +71,7 @@ export function CaseStudy({ project, next }: CaseStudyProps) {
         {project.stats.map((stat) => (
           <div key={stat.label}>
             <dt className="text-xs text-faint">{stat.label}</dt>
-            <dd className="mt-1 font-heading text-xl font-semibold text-primary">{stat.value}</dd>
+            <dd className="mt-1 text-xl font-semibold text-primary">{stat.value}</dd>
           </div>
         ))}
       </dl>
@@ -140,7 +140,7 @@ export function CaseStudy({ project, next }: CaseStudyProps) {
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h2 className="mb-2 font-heading text-[0.95rem] font-semibold tracking-tight text-foreground">{title}</h2>
+      <h2 className="mb-2 text-[0.95rem] font-semibold tracking-tight text-foreground">{title}</h2>
       {typeof children === "string" ? <p>{children}</p> : children}
     </section>
   );

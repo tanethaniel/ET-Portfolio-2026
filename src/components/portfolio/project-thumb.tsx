@@ -19,7 +19,7 @@ export function ProjectThumb({ project, sizes, className, priority }: ProjectThu
       ) : (
         <span
           aria-hidden="true"
-          className="absolute inset-0 grid place-items-center font-heading text-lg font-semibold text-primary/80"
+          className="absolute inset-0 grid place-items-center text-lg font-semibold text-primary/80"
         >
           {project.title.charAt(0)}
         </span>

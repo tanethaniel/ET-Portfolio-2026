@@ -18,7 +18,6 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
-  --font-heading: var(--font-syne), var(--font-inter), ui-sans-serif, sans-serif;
   --color-faint: var(--faint);
   --ease-out-soft: cubic-bezier(0.23, 1, 0.32, 1);
   --color-ring: var(--ring);

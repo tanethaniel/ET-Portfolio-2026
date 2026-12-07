@@ -6,14 +6,14 @@ import { Typewriter } from "./typewriter";
 export function IntroPanel() {
   return (
     <div className="reveal flex flex-col pt-16 split:h-full split:pt-0">
-      <h1 className="font-heading text-[2rem] leading-[1.1] font-semibold tracking-[-0.02em] text-foreground split:text-[2.2rem]">
+      <h1 className="text-[2rem] leading-[1.1] font-semibold tracking-[-0.02em] text-foreground split:text-[2.2rem]">
         {profile.name}
       </h1>
       <p className="mt-2 text-[1.05rem] text-muted-foreground">
         {profile.title}
       </p>
 
-      <p className="mt-8 font-heading text-[1.15rem] font-medium tracking-tight text-foreground">
+      <p className="mt-8 text-[1.15rem] font-medium tracking-tight text-foreground">
         Dreaming about <Typewriter words={profile.dreamingAbout} />
       </p>
 
