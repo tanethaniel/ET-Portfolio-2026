@@ -323,15 +323,45 @@
   }
 }
 
-/* Travel map: the city card grows out of its pin; the open pin pulses softly. */
-@keyframes travel-card-in {
-  from {
-    opacity: 0;
-    scale: 0.94;
-  }
+/* Travel globe: the city card surfaces out of a soft blur, then its contents
+   fill in on a diagonal. Leaving fades it back quickly. */
+.travel-globe {
+  cursor: grab;
+}
+.travel-globe[data-dragging] {
+  cursor: grabbing;
 }
 .travel-card {
-  animation: travel-card-in 220ms var(--ease-out-soft);
+  transition:
+    opacity 200ms ease-out,
+    scale 260ms var(--ease-out-soft),
+    filter 260ms var(--ease-out-soft),
+    translate 260ms var(--ease-out-soft);
+}
+.travel-card[data-open="false"] {
+  opacity: 0;
+  scale: 0.97;
+  filter: blur(4px);
+  transition-duration: 140ms;
+}
+@starting-style {
+  .travel-card[data-open="true"] {
+    opacity: 0;
+    scale: 0.94;
+    filter: blur(8px);
+    translate: 0 4px;
+  }
+}
+.travel-card-item {
+  transition:
+    opacity 240ms ease-out calc(70ms + var(--i, 0) * 30ms),
+    scale 320ms var(--ease-out-soft) calc(70ms + var(--i, 0) * 30ms);
+}
+@starting-style {
+  .travel-card[data-open="true"] .travel-card-item {
+    opacity: 0;
+    scale: 0.8;
+  }
 }
 @keyframes travel-pin-pulse {
   from {
@@ -347,8 +377,14 @@
   animation: travel-pin-pulse 1600ms var(--ease-out-soft) infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .travel-card {
-    animation-name: fade-in;
+  .travel-card,
+  .travel-card[data-open="false"] {
+    scale: 1;
+    filter: none;
+    translate: none;
+  }
+  .travel-card-item {
+    transition: none;
   }
   .travel-pin-ring {
     animation: none;
