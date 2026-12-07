@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, ArrowUpRight, ChevronDown, FileText, Hash } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, Hash } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/types/portfolio";
 import { ProjectCards } from "./project-cards";
@@ -16,7 +16,7 @@ const INITIAL_COUNT = 4;
 /** Three lines. On hover they slide out to uneven lengths, like ragged text. */
 function ListIcon() {
   return (
-    <svg viewBox="0 0 18 18" className="view-icon size-[1.1rem]" aria-hidden="true">
+    <svg viewBox="0 0 18 18" className="view-icon size-[1.35rem]" aria-hidden="true">
       {[4.5, 9, 13.5].map((y) => (
         <line key={y} x1="3" x2="15" y1={y} y2={y} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
       ))}
@@ -27,7 +27,7 @@ function ListIcon() {
 /** Four tiles. On hover each turns a quarter, passing through a diamond. */
 function GridIcon() {
   return (
-    <svg viewBox="0 0 18 18" className="view-icon size-[1.1rem]" aria-hidden="true">
+    <svg viewBox="0 0 18 18" className="view-icon size-[1.35rem]" aria-hidden="true">
       {[
         [2.5, 2.5],
         [10, 2.5],
@@ -58,8 +58,7 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
   return (
     <div>
       <div className="mb-4 flex items-center justify-between gap-4">
-        <h2 className="flex items-center gap-1.5 text-[0.95rem] font-semibold tracking-tight text-foreground">
-          <FileText className="size-4 text-faint" aria-hidden="true" />
+        <h2 className="text-[0.95rem] font-semibold tracking-tight text-foreground">
           Projects
         </h2>
         <div role="radiogroup" aria-label="Project layout" className="flex items-center gap-0.5">
@@ -72,7 +71,7 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
               aria-label={label}
               onClick={() => setView(value)}
               className={cn(
-                "view-toggle grid size-8 place-items-center rounded-lg transition-[color,scale] duration-200 ease-[var(--ease-out-soft)] focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.92]",
+                "view-toggle grid size-9 place-items-center rounded-lg transition-[color,scale] duration-200 ease-[var(--ease-out-soft)] focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.92]",
                 view === value ? "text-foreground" : "text-faint hover:text-muted-foreground",
               )}
             >
