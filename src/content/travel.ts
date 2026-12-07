@@ -27,7 +27,10 @@ export const cities: City[] = [
   { id: "toronto", name: "Toronto", country: "Canada", lat: 43.68, lon: -79.63, photos: [] },
   { id: "calgary", name: "Calgary", country: "Canada", lat: 51.13, lon: -114.01, photos: [] },
   { id: "edmonton", name: "Edmonton", country: "Canada", lat: 53.31, lon: -113.58, photos: [] },
-  { id: "montreal", name: "Montréal", country: "Canada", lat: 45.47, lon: -73.74, photos: [] },
+  { id: "montreal", name: "Montréal", country: "Canada", lat: 45.47, lon: -73.74, photos: [
+      { src: "/images/places/montreal-case-comp.webp", alt: "The UBC team on stage with their trophies under a Winner screen", caption: "Case comp win", width: 1000, height: 1000 },
+      { src: "/images/places/montreal-waterfront.webp", alt: "A selfie of two friends on the waterfront promenade at sunset", caption: "Waterfront sunset", width: 1000, height: 1000 },
+    ] },
   { id: "saskatoon", name: "Saskatoon", country: "Canada", lat: 52.17, lon: -106.7, photos: [] },
   { id: "san-francisco", name: "San Francisco", country: "United States", lat: 37.62, lon: -122.38, photos: [] },
   { id: "seattle", name: "Seattle", country: "United States", lat: 47.45, lon: -122.31, photos: [] },

@@ -534,7 +534,7 @@ function CityCard({
       </div>
 
       {city.photos.length > 0 ? (
-        <ul className={cn("mt-3 grid gap-2 px-0.5 pb-1", city.photos.length >= 4 ? "grid-cols-4" : "grid-cols-3")}>
+        <ul className={cn("mt-3 grid gap-2 px-0.5 pb-1", city.photos.length >= 4 ? "grid-cols-4" : city.photos.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
           {city.photos.map((photo, i) => (
             <li key={photo.src} className="travel-card-item" style={{ "--i": 1 + i } as React.CSSProperties}>
               {/* A small polaroid, tilted a little, that straightens up on hover. */}
