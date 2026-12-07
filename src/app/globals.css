@@ -220,23 +220,23 @@
   translate: 0 3.5rem;
   opacity: 0;
   transition:
-    translate 0s linear 460ms,
-    opacity 0s linear 460ms;
+    translate 0s linear 310ms,
+    opacity 0s linear 310ms;
 }
 .group:focus-visible .peek-card {
   translate: 0 0;
   opacity: 1;
   transition:
-    translate 700ms var(--ease-out-soft) calc(200ms + var(--d)),
-    opacity 400ms ease-out calc(200ms + var(--d));
+    translate 300ms var(--ease-out-soft) calc(350ms + var(--d)),
+    opacity 300ms ease-out calc(350ms + var(--d));
 }
 @media (hover: hover) and (pointer: fine) {
   .group:hover .peek-card {
     translate: 0 0;
     opacity: 1;
     transition:
-      translate 700ms var(--ease-out-soft) calc(200ms + var(--d)),
-      opacity 400ms ease-out calc(200ms + var(--d));
+      translate 300ms var(--ease-out-soft) calc(350ms + var(--d)),
+      opacity 300ms ease-out calc(350ms + var(--d));
   }
 }
 @media (prefers-reduced-motion: reduce) {

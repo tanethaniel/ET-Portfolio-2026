@@ -147,7 +147,7 @@ function ProjectRow({ project }: { project: Project }) {
       {/* Peek: the row opens and a fan of detail cards rises into view. */}
       <div
         aria-hidden="true"
-        className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-[450ms] ease-[var(--ease-out-soft)] group-hover:grid-rows-[1fr] group-focus-visible:grid-rows-[1fr] motion-reduce:transition-none"
+        className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-[var(--ease-out-soft)] group-hover:grid-rows-[1fr] group-focus-visible:grid-rows-[1fr] motion-reduce:transition-none"
       >
         <div className="min-h-0 overflow-hidden">
           <PeekCards project={project} />
@@ -162,10 +162,10 @@ function ProjectRow({ project }: { project: Project }) {
  * the arc's top, tilt, stacking order, and its turn in the rise (center first).
  */
 const fan = [
-  { x: "-168px", y: "14px", r: "-7deg", z: 1, d: "120ms" },
+  { x: "-168px", y: "14px", r: "-7deg", z: 1, d: "80ms" },
   { x: "-58px", y: "0px", r: "-2deg", z: 4, d: "0ms" },
-  { x: "52px", y: "4px", r: "3deg", z: 3, d: "60ms" },
-  { x: "160px", y: "16px", r: "8deg", z: 2, d: "180ms" },
+  { x: "52px", y: "4px", r: "3deg", z: 3, d: "40ms" },
+  { x: "160px", y: "16px", r: "8deg", z: 2, d: "120ms" },
 ];
 
 function PeekCards({ project }: { project: Project }) {
