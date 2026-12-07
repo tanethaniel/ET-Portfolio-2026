@@ -21,7 +21,7 @@ export function ContactList() {
               rel="noopener noreferrer"
               aria-label={link.label}
               title={link.label}
-              className="grid size-10 place-items-center rounded-full text-muted-foreground transition-[color,background-color,scale] duration-200 ease-[var(--ease-out-soft)] hover:bg-secondary hover:text-primary focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.92]"
+              className="grid size-10 place-items-center rounded-full text-muted-foreground transition-[color,scale] duration-200 ease-[var(--ease-out-soft)] hover:text-primary focus-visible:text-primary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring active:scale-[0.96]"
             >
               <SocialIcon icon={link.icon} className="size-5" />
             </a>
