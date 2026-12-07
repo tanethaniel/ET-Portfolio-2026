@@ -106,6 +106,9 @@
   html {
     color-scheme: light;
     scroll-behavior: smooth;
+    /* Always show the scrollbar, even on a tab short enough not to scroll, so
+       it never comes and goes and the page never shifts sideways with it. */
+    overflow-y: scroll;
   }
   ::selection {
     background: color-mix(in oklab, var(--primary) 25%, transparent);
