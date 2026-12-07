@@ -284,6 +284,10 @@
   animation: none;
   mix-blend-mode: normal;
 }
+/* Hidden until the layout morph starts clipping it open, bite by bite. */
+::view-transition-new(root) {
+  clip-path: inset(0 0 100% 0);
+}
 .layout-morph-overlay {
   view-transition-name: layout-morph;
 }

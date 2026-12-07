@@ -19,8 +19,6 @@ export interface LayoutMorph {
 }
 
 const MORPH_MS = 1000;
-/** easeOutCubic: starts at once from the button. The background uses the same curve to keep its ripple on the edge. */
-const MORPH_EASING = "cubic-bezier(0.33, 1, 0.68, 1)";
 
 /** One button that flips between the two-column and stacked views. Desktop only. */
 export function LayoutToggle() {
@@ -45,8 +43,9 @@ export function LayoutToggle() {
       return;
     }
 
-    // The new layout spreads out of the button in a circle, and the background's
-    // bits ripple along its edge (BinaryFieldBackground listens for "layout-morph").
+    // Bits eat the old layout from the button outward, and the new one shows
+    // through the holes (LayoutMorphOverlay clips it; the background's bits
+    // ripple along too). Both listen for "layout-morph".
     const rect = event.currentTarget.getBoundingClientRect();
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
@@ -55,10 +54,8 @@ export function LayoutToggle() {
     transition.ready
       .then(() => {
         window.dispatchEvent(new CustomEvent<LayoutMorph>("layout-morph", { detail: { x, y, radius, duration: MORPH_MS } }));
-        document.documentElement.animate(
-          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-          { duration: MORPH_MS, easing: MORPH_EASING, pseudoElement: "::view-transition-new(root)" },
-        );
+        // Holds the transition open while the bits eat the page.
+        document.documentElement.animate({ opacity: [1, 1] }, { duration: MORPH_MS, pseudoElement: "::view-transition-new(root)" });
       })
       .catch(() => {
         // A skipped transition still applies the layout.
