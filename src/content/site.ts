@@ -72,6 +72,21 @@ export const writing = {
   href: substack,
   posts: [
     {
+      title: "Hello World",
+      excerpt: "How I went from marketing products to building them.",
+      category: "Personal",
+      date: "Dec 2026",
+      slug: "hello-world",
+      href: "/writing/hello-world",
+      body: [
+        "Over the years, I've sharpened my passion for building solutions by building a deep understanding of human problems, strategic thinking, and an affinity for data.",
+        "That love for building, paired with a healthy dose of storytelling, led me into Product Management and fuels my journey toward founding something of my own.",
+        "I began in growth and brand marketing, where I learned how people think, decide, and emotionally connect with products. Eventually, I realized I didn't just want to market products — I wanted to build them.",
+        "Today, I navigate complex projects and design products that enhance people's day-to-day lives and solve real problems. I'm passionate about bridging the gap between ambiguity, strategy, and execution.",
+        "When I'm not building, you'll find me scouring for the newest speakeasy and resto, planning my next trip, or spending time with loved ones.",
+      ],
+    },
+    {
       title: "The Product Sense Framework I Use Every Day",
       excerpt:
         "How to develop intuition for what users actually need — not what they say they want. A practical guide to building product sense.",

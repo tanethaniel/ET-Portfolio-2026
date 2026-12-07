@@ -43,7 +43,11 @@ export interface Post {
   excerpt?: string;
   category: string;
   date: string;
+  /** An outside link (Substack), or /writing/<slug> for a post on this site. */
   href: string;
+  /** For a post on this site: its address and its paragraphs. */
+  slug?: string;
+  body?: string[];
 }
 
 export interface Photo {
