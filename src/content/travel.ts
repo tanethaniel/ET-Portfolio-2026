@@ -32,7 +32,11 @@ export const cities: City[] = [
       { src: "/images/places/montreal-waterfront.webp", alt: "A selfie of two friends on the waterfront promenade at sunset", caption: "Waterfront sunset", width: 1000, height: 1000 },
     ] },
   { id: "saskatoon", name: "Saskatoon", country: "Canada", lat: 52.17, lon: -106.7, photos: [] },
-  { id: "san-francisco", name: "San Francisco", country: "United States", lat: 37.62, lon: -122.38, photos: [] },
+  { id: "san-francisco", name: "San Francisco", country: "United States", lat: 37.62, lon: -122.38, photos: [
+      { src: "/images/places/san-francisco-ferry-building.webp", alt: "Inside the Ferry Building's long hall under its arched glass roof, busy with shoppers", caption: "Ferry Building", width: 1000, height: 1000 },
+      { src: "/images/places/san-francisco-coit-tower.webp", alt: "Coit Tower on Telegraph Hill above a street of pastel houses, framed by trees", caption: "Coit Tower", width: 1000, height: 1000 },
+      { src: "/images/places/san-francisco-golden-gate.webp", alt: "The Golden Gate Bridge and Fort Point at golden hour", caption: "Golden Gate", width: 1000, height: 1000 },
+    ] },
   { id: "seattle", name: "Seattle", country: "United States", lat: 47.45, lon: -122.31, photos: [] },
   { id: "portland", name: "Portland", country: "United States", lat: 45.59, lon: -122.6, photos: [] },
   { id: "los-angeles", name: "Los Angeles", country: "United States", lat: 33.94, lon: -118.41, photos: [] },
