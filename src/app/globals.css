@@ -133,8 +133,15 @@
   }
 }
 
+/* Switching tabs happens often, so the panel settles in fast: a short rise, no blur. */
+@keyframes tab-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
 .tab-panel:not([hidden]) {
-  animation: reveal-up 450ms var(--ease-out-soft) both;
+  animation: tab-in 180ms var(--ease-out-soft) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .tab-panel:not([hidden]) {
