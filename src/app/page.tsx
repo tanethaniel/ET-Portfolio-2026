@@ -70,7 +70,7 @@ export default function Home() {
             style={{ "--reveal-delay": "150ms" } as React.CSSProperties}
           >
             <HomeTabs tabs={tabs} />
-            <SiteFooter />
+            <SiteFooter className="split:hidden" />
           </main>
         </div>
       </div>
