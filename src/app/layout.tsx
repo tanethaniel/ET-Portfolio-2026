@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { BinaryFieldBackground } from "@/components/portfolio/binary-field-background";
+import { LayoutMorphOverlay } from "@/components/portfolio/layout-morph-overlay";
 import { profile } from "@/content/site";
 import "./globals.css";
 
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body className="min-h-dvh bg-background text-foreground">
         <BinaryFieldBackground />
+        <LayoutMorphOverlay />
         {children}
       </body>
     </html>

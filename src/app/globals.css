@@ -284,3 +284,13 @@
   animation: none;
   mix-blend-mode: normal;
 }
+.layout-morph-overlay {
+  view-transition-name: layout-morph;
+}
+::view-transition-group(layout-morph),
+::view-transition-new(layout-morph) {
+  animation: none;
+}
+::view-transition-old(layout-morph) {
+  display: none;
+}
