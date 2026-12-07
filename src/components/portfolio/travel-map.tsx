@@ -49,7 +49,7 @@ export function TravelMap() {
           <g>
             {countries.map((country: Feature<Geometry>) => (
               <path
-                key={String(country.id)}
+                key={String(country.id ?? country.properties?.name)}
                 d={path(country) ?? undefined}
                 className={visited.has(String(country.id)) ? "fill-primary/45 stroke-primary/60" : "fill-[hsl(36_18%_88%)] stroke-background"}
                 strokeWidth={0.6}
