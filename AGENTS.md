@@ -8,10 +8,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# Website Reverse-Engineer Template
+# Ethaniel Tan — Portfolio
 
 ## What This Is
-A reusable template for reverse-engineering any website into a clean, modern Next.js codebase using AI coding agents. The Next.js + shadcn/ui + Tailwind v4 base is pre-scaffolded — just run `/clone-website <url1> [<url2> ...]`.
+Ethaniel Tan's personal portfolio: an original single-column Next.js site. It started from ai-website-cloner-template, whose `/clone-website` workflow is kept for studying reference sites. Only rebuild a site whose owner allows it; take layout ideas, not other people's text, images or code.
 
 ## Tech Stack
 - **Framework:** Next.js 16 (App Router, React 19, TypeScript strict)
@@ -35,9 +35,9 @@ A reusable template for reverse-engineering any website into a clean, modern Nex
 - Responsive: mobile-first
 
 ## Design Principles
-- **Pixel-perfect emulation** — match the target's spacing, colors, typography exactly
-- **No personal aesthetic changes during emulation phase** — match 1:1 first, customize later
-- **Real content** — use actual text and assets from the target site, not placeholders
+- **Content lives in data** — edit `src/content/site.ts` and `src/content/projects.ts`, not components
+- **Brand** — Syne headings, Inter body, warm paper background, sage green accent (tokens in `src/app/globals.css`)
+- **Calm motion** — every animation respects `prefers-reduced-motion`
 - **Beauty-first** — every pixel matters
 
 ## Project Structure
@@ -46,9 +46,10 @@ src/
   app/              # Next.js routes
   components/       # React components
     ui/             # shadcn/ui primitives
-    sites/<site>/   # Source-specific components, including extracted SVGs
+    portfolio/      # Portfolio sections, dot-grid background, case study
   lib/
     utils.ts        # cn() utility (shadcn)
+  content/          # Site copy and project data
   types/            # TypeScript interfaces
   hooks/            # Custom React hooks
 public/
