@@ -20,7 +20,7 @@ export function LayoutToggle() {
     <button
       type="button"
       onClick={toggle}
-      className="fixed top-5 right-5 z-30 hidden size-9 place-items-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring lg:grid"
+      className="fixed top-5 right-5 z-30 hidden size-9 place-items-center rounded-full bg-background text-muted-foreground shadow-[0_0_0_6px_var(--background)] transition-colors duration-200 hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring lg:grid"
     >
       {/* The icon shows the view you'll get. */}
       <span className="split:hidden flex items-center">

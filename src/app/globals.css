@@ -68,9 +68,9 @@
   --input: hsl(45 15% 86%);
   --ring: hsl(150 25% 45%);
   --radius: 0.75rem;
-  /* Dot grid background, as "r g b" triplets. */
-  --dot: 20 24 31;
-  --dot-active: 74 138 104;
+  /* Binary field background, as "r g b" triplets. */
+  --field-ink: 20 24 31;
+  --field-accent: 74 138 104;
 }
 
 

@@ -46,7 +46,7 @@ src/
   app/              # Next.js routes
   components/       # React components
     ui/             # shadcn/ui primitives
-    portfolio/      # Portfolio sections, dot-grid background, case study
+    portfolio/      # Portfolio sections, binary-field background, case study
   lib/
     utils.ts        # cn() utility (shadcn)
   content/          # Site copy and project data

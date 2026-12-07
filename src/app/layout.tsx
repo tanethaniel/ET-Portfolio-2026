@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Syne } from "next/font/google";
-import { DotGridBackground } from "@/components/portfolio/dot-grid-background";
+import { BinaryFieldBackground } from "@/components/portfolio/binary-field-background";
 import { profile } from "@/content/site";
 import "./globals.css";
 
@@ -35,7 +35,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: layoutScript }} />
       </head>
       <body className="min-h-dvh bg-background text-foreground">
-        <DotGridBackground />
+        <BinaryFieldBackground />
         {children}
       </body>
     </html>
