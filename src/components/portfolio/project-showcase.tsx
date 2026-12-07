@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, ArrowUpRight, FileText, Hash, LayoutGrid, List } from "lucide-react";
+import { ArrowRight, ArrowUpRight, FileText, Hash } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/types/portfolio";
 import { ProjectCards } from "./project-cards";
@@ -13,9 +13,36 @@ type View = "list" | "grid";
 
 const INITIAL_COUNT = 4;
 
-const views: { value: View; label: string; Icon: typeof List }[] = [
-  { value: "list", label: "List view", Icon: List },
-  { value: "grid", label: "Grid view", Icon: LayoutGrid },
+/** Three lines. On hover they slide out to uneven lengths, like ragged text. */
+function ListIcon() {
+  return (
+    <svg viewBox="0 0 18 18" className="view-icon size-[1.1rem]" aria-hidden="true">
+      {[4.5, 9, 13.5].map((y) => (
+        <line key={y} x1="3" x2="15" y1={y} y2={y} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      ))}
+    </svg>
+  );
+}
+
+/** Four tiles. On hover each turns a quarter, passing through a diamond. */
+function GridIcon() {
+  return (
+    <svg viewBox="0 0 18 18" className="view-icon size-[1.1rem]" aria-hidden="true">
+      {[
+        [2.5, 2.5],
+        [10, 2.5],
+        [2.5, 10],
+        [10, 10],
+      ].map(([x, y]) => (
+        <rect key={`${x}-${y}`} x={x} y={y} width="5.5" height="5.5" rx="1.4" fill="currentColor" />
+      ))}
+    </svg>
+  );
+}
+
+const views: { value: View; label: string; Icon: () => React.JSX.Element }[] = [
+  { value: "list", label: "List view", Icon: ListIcon },
+  { value: "grid", label: "Grid view", Icon: GridIcon },
 ];
 
 /**
@@ -44,11 +71,11 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
               aria-label={label}
               onClick={() => setView(value)}
               className={cn(
-                "grid size-8 place-items-center rounded-lg transition-[color,background-color] duration-150 ease-[var(--ease-out-soft)] focus-visible:outline-2 focus-visible:outline-ring",
-                view === value ? "text-foreground" : "text-faint hover:bg-secondary hover:text-muted-foreground",
+                "view-toggle grid size-8 place-items-center rounded-lg transition-[color,scale] duration-200 ease-[var(--ease-out-soft)] focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.92]",
+                view === value ? "text-foreground" : "text-faint hover:text-muted-foreground",
               )}
             >
-              <Icon className="size-[1.05rem]" aria-hidden="true" />
+              <Icon />
             </button>
           ))}
         </div>
