@@ -8,6 +8,7 @@ import { ProjectShowcase } from "@/components/portfolio/project-showcase";
 import { Section } from "@/components/portfolio/section";
 import { SiteFooter } from "@/components/portfolio/site-footer";
 import { TextLink } from "@/components/portfolio/text-link";
+import { TravelMap } from "@/components/portfolio/travel-map";
 import { WritingList } from "@/components/portfolio/writing-list";
 import { projects } from "@/content/projects";
 import { gallery, photos, principles, profile, writing } from "@/content/site";
@@ -33,11 +34,14 @@ const tabs = [
             <li key={belief}>{belief}</li>
           ))}
         </ul>
-        <Section id="off-the-clock" title="Off the clock" className="pt-12">
-          <PhotoStrip photos={photos} />
-        </Section>
         <Section id="principles" title="Principles" className="pt-12">
           <ChipList items={principles} label="Principles" />
+        </Section>
+        <Section id="off-the-clock" title="Off the clock" className="pt-12">
+          <PhotoStrip photos={photos} />
+          <div className="mt-10">
+            <TravelMap />
+          </div>
         </Section>
       </>
     ),

@@ -322,3 +322,35 @@
     animation-name: gallery-fade;
   }
 }
+
+/* Travel map: the city card grows out of its pin; the open pin pulses softly. */
+@keyframes travel-card-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+.travel-card {
+  animation: travel-card-in 220ms var(--ease-out-soft);
+}
+@keyframes travel-pin-pulse {
+  from {
+    opacity: 0.8;
+    scale: 0.6;
+  }
+  to {
+    opacity: 0;
+    scale: 1.6;
+  }
+}
+.travel-pin-ring {
+  animation: travel-pin-pulse 1600ms var(--ease-out-soft) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .travel-card {
+    animation-name: fade-in;
+  }
+  .travel-pin-ring {
+    animation: none;
+  }
+}

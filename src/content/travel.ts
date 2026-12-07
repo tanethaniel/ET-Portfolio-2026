@@ -1,0 +1,116 @@
+import type { Photo } from "@/types/portfolio";
+
+/**
+ * Where I've been, from my Flighty flight log (106 flights, 31 airports).
+ * Cities are pins on the map under "Off the clock"; countries are shaded.
+ *
+ * To add photos of a city, put them in public/images/places/ and list them in
+ * that city's photos, e.g.
+ *   photos: [{ src: "/images/places/tokyo-1.webp", alt: "…", caption: "Shibuya", width: 1800, height: 1200 }],
+ */
+export interface City {
+  id: string;
+  name: string;
+  country: string;
+  /** Degrees. Taken from the city's main airport. */
+  lat: number;
+  lon: number;
+  photos: Photo[];
+}
+
+export const cities: City[] = [
+  { id: "vancouver", name: "Vancouver", country: "Canada", lat: 49.19, lon: -123.18, photos: [] },
+  { id: "toronto", name: "Toronto", country: "Canada", lat: 43.68, lon: -79.63, photos: [] },
+  { id: "calgary", name: "Calgary", country: "Canada", lat: 51.13, lon: -114.01, photos: [] },
+  { id: "edmonton", name: "Edmonton", country: "Canada", lat: 53.31, lon: -113.58, photos: [] },
+  { id: "montreal", name: "Montréal", country: "Canada", lat: 45.47, lon: -73.74, photos: [] },
+  { id: "saskatoon", name: "Saskatoon", country: "Canada", lat: 52.17, lon: -106.7, photos: [] },
+  { id: "san-francisco", name: "San Francisco", country: "United States", lat: 37.62, lon: -122.38, photos: [] },
+  { id: "seattle", name: "Seattle", country: "United States", lat: 47.45, lon: -122.31, photos: [] },
+  { id: "portland", name: "Portland", country: "United States", lat: 45.59, lon: -122.6, photos: [] },
+  { id: "los-angeles", name: "Los Angeles", country: "United States", lat: 33.94, lon: -118.41, photos: [] },
+  { id: "new-york", name: "New York", country: "United States", lat: 40.64, lon: -73.78, photos: [] },
+  { id: "fort-lauderdale", name: "Fort Lauderdale", country: "United States", lat: 26.07, lon: -80.15, photos: [] },
+  { id: "mexico-city", name: "Mexico City", country: "Mexico", lat: 19.44, lon: -99.07, photos: [] },
+  { id: "tokyo", name: "Tokyo", country: "Japan", lat: 35.77, lon: 140.39, photos: [] },
+  { id: "osaka", name: "Osaka", country: "Japan", lat: 34.43, lon: 135.23, photos: [] },
+  { id: "seoul", name: "Seoul", country: "South Korea", lat: 37.46, lon: 126.44, photos: [] },
+  { id: "taipei", name: "Taipei", country: "Taiwan", lat: 25.08, lon: 121.23, photos: [] },
+  { id: "hong-kong", name: "Hong Kong", country: "Hong Kong", lat: 22.31, lon: 113.92, photos: [] },
+  { id: "manila", name: "Manila", country: "Philippines", lat: 14.51, lon: 121.02, photos: [] },
+  { id: "cebu", name: "Cebu", country: "Philippines", lat: 10.31, lon: 123.98, photos: [] },
+  { id: "siargao", name: "Siargao", country: "Philippines", lat: 9.86, lon: 126.01, photos: [] },
+  { id: "hanoi", name: "Hanoi", country: "Vietnam", lat: 21.22, lon: 105.81, photos: [] },
+  { id: "bangkok", name: "Bangkok", country: "Thailand", lat: 13.91, lon: 100.61, photos: [] },
+  { id: "phuket", name: "Phuket", country: "Thailand", lat: 8.11, lon: 98.32, photos: [] },
+  { id: "kuala-lumpur", name: "Kuala Lumpur", country: "Malaysia", lat: 2.75, lon: 101.71, photos: [] },
+  { id: "singapore", name: "Singapore", country: "Singapore", lat: 1.36, lon: 103.99, photos: [] },
+  { id: "medan", name: "Medan", country: "Indonesia", lat: 3.64, lon: 98.88, photos: [] },
+  { id: "jakarta", name: "Jakarta", country: "Indonesia", lat: -6.13, lon: 106.66, photos: [] },
+  { id: "auckland", name: "Auckland", country: "New Zealand", lat: -37.01, lon: 174.79, photos: [] },
+];
+
+/**
+ * Countries shaded on the map, by ISO 3166 numeric code (the ids in the
+ * world-atlas map). Hong Kong and Singapore are too small for the map's
+ * scale, so they show as pins only. Add a code here to shade a country you
+ * reached some other way than flying.
+ */
+export const visitedCountries = [
+  "124", // Canada
+  "840", // United States
+  "484", // Mexico
+  "392", // Japan
+  "410", // South Korea
+  "158", // Taiwan
+  "608", // Philippines
+  "704", // Vietnam
+  "764", // Thailand
+  "458", // Malaysia
+  "360", // Indonesia
+  "554", // New Zealand
+];
+
+/** Routes flown, as pairs of city ids. Drawn as faint arcs behind the pins. */
+export const routes: [string, string][] = [
+  ["auckland", "vancouver"],
+  ["bangkok", "hanoi"],
+  ["bangkok", "phuket"],
+  ["calgary", "montreal"],
+  ["calgary", "san-francisco"],
+  ["calgary", "toronto"],
+  ["calgary", "vancouver"],
+  ["cebu", "manila"],
+  ["cebu", "siargao"],
+  ["edmonton", "vancouver"],
+  ["fort-lauderdale", "toronto"],
+  ["hanoi", "manila"],
+  ["hong-kong", "jakarta"],
+  ["hong-kong", "vancouver"],
+  ["jakarta", "manila"],
+  ["jakarta", "medan"],
+  ["jakarta", "singapore"],
+  ["jakarta", "taipei"],
+  ["kuala-lumpur", "medan"],
+  ["kuala-lumpur", "phuket"],
+  ["los-angeles", "vancouver"],
+  ["manila", "taipei"],
+  ["manila", "tokyo"],
+  ["mexico-city", "san-francisco"],
+  ["montreal", "toronto"],
+  ["montreal", "vancouver"],
+  ["new-york", "portland"],
+  ["new-york", "seattle"],
+  ["osaka", "tokyo"],
+  ["portland", "san-francisco"],
+  ["san-francisco", "seattle"],
+  ["san-francisco", "toronto"],
+  ["san-francisco", "vancouver"],
+  ["saskatoon", "vancouver"],
+  ["seattle", "vancouver"],
+  ["seoul", "taipei"],
+  ["seoul", "tokyo"],
+  ["taipei", "vancouver"],
+  ["tokyo", "vancouver"],
+  ["toronto", "vancouver"],
+];
