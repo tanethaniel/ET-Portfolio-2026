@@ -40,8 +40,7 @@ type Placement = "above" | "below";
 /**
  * A globe that turns slowly on its own: visited countries shaded, flown routes
  * as faint arcs, the far side showing through. Drag to spin it. Hovering a pin
- * opens a card with that city's photos; a city in the list below turns the
- * globe to it and opens the same card.
+ * opens a card with that city's photos.
  */
 export function TravelGlobe() {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -101,29 +100,6 @@ export function TravelGlobe() {
     window.clearTimeout(timers.current.open);
     window.clearTimeout(timers.current.close);
     timers.current.close = window.setTimeout(close, CLOSE_DELAY);
-  };
-
-  /** Turn the globe until the city faces us, then open its card. */
-  const goTo = (city: City) => {
-    const s = state.current;
-    const targetLambda = -city.lon;
-    const targetPhi = Math.max(-50, Math.min(50, -city.lat * 0.8));
-    const delta = ((targetLambda - s.lambda + 540) % 360) - 180;
-    setOpenId(null);
-    const finish = () => open(city.id, "below");
-    if (s.reduced) {
-      s.lambda += delta;
-      s.phi = targetPhi;
-      finish();
-      return;
-    }
-    s.tween = {
-      from: [s.lambda, s.phi],
-      to: [s.lambda + delta, targetPhi],
-      start: -1, // set by the first frame
-      duration: 500 + Math.min(Math.abs(delta), 180) * 4,
-      done: finish,
-    };
   };
 
   // Escape or a press elsewhere closes the card.
@@ -490,24 +466,6 @@ export function TravelGlobe() {
         </div>
       </div>
 
-      <ul aria-label="Cities" className="mt-6 flex flex-wrap gap-x-1 gap-y-0.5 text-xs leading-relaxed text-faint">
-        {cities.map((city, i) => (
-          <li key={city.id} className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => goTo(city)}
-              aria-pressed={city.id === openId}
-              className={cn(
-                "rounded-sm transition-colors duration-200 hover:text-primary focus-visible:outline-2 focus-visible:outline-ring",
-                city.id === openId && "text-foreground",
-              )}
-            >
-              {city.name}
-            </button>
-            {i < cities.length - 1 ? <span aria-hidden="true">·</span> : null}
-          </li>
-        ))}
-      </ul>
       <figcaption className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-faint">
         <span>
           <span className="tabular-nums text-foreground">{countryCount}</span> countries
@@ -515,7 +473,7 @@ export function TravelGlobe() {
         <span>
           <span className="tabular-nums text-foreground">{cities.length}</span> cities
         </span>
-        <span>Drag to spin · hover a pin or pick a city to see photos</span>
+        <span>Drag to spin · hover a pin to see photos</span>
       </figcaption>
     </figure>
   );
