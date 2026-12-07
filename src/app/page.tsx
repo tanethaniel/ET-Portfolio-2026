@@ -66,7 +66,7 @@ export default function Home() {
           </aside>
           <main
             id="main"
-            className="reveal pt-12 split:pt-[3.1rem]"
+            className="reveal pt-12 split:pt-0"
             style={{ "--reveal-delay": "150ms" } as React.CSSProperties}
           >
             <HomeTabs tabs={tabs} />
