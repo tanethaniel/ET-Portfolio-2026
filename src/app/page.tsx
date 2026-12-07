@@ -1,7 +1,7 @@
 import { ChipList } from "@/components/portfolio/chip-list";
 import { GalleryGrid } from "@/components/portfolio/gallery-grid";
 import { HomeTabs } from "@/components/portfolio/home-tabs";
-import { IntroPanel } from "@/components/portfolio/intro-panel";
+import { IntroPanel, IntroParagraphs } from "@/components/portfolio/intro-panel";
 import { LayoutToggle } from "@/components/portfolio/layout-toggle";
 import { PhotoStrip } from "@/components/portfolio/photo-strip";
 import { ProjectShowcase } from "@/components/portfolio/project-showcase";
@@ -23,11 +23,7 @@ const tabs = [
         <p className="mb-6 text-[1.1rem] font-medium tracking-tight text-foreground">
           Currently building <TextLink href={profile.building.url}>@{profile.building.company}</TextLink>
         </p>
-        <ul className="space-y-2 border-l-2 border-primary/50 pl-4 text-[1.02rem] font-medium tracking-tight text-foreground">
-          {profile.beliefs.map((belief) => (
-            <li key={belief}>{belief}</li>
-          ))}
-        </ul>
+        <IntroParagraphs className="space-y-4 leading-[1.75] text-muted-foreground" />
         <Section id="principles" title="Principles" className="pt-12">
           <ChipList items={principles} label="Principles" />
         </Section>

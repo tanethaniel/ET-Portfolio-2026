@@ -2,7 +2,7 @@ import { profile } from "@/content/site";
 import { ContactList } from "./contact-list";
 import { Typewriter } from "./typewriter";
 
-/** Name, title, intro and contact. The sticky left column in split view. */
+/** Name, title, beliefs and contact. The sticky left column in split view. */
 export function IntroPanel() {
   return (
     <div className="reveal flex flex-col pt-16 split:h-full split:pt-0">
@@ -17,15 +17,26 @@ export function IntroPanel() {
         Dreaming about <Typewriter words={profile.dreamingAbout} />
       </p>
 
-      <div className="mt-6 space-y-4 text-[1rem] leading-[1.75] text-muted-foreground">
-        {profile.intro.slice(0, 2).map((paragraph) => (
-          <p key={paragraph}>{emphasize(paragraph)}</p>
+      <ul className="mt-6 space-y-2 border-l-2 border-primary/50 pl-4 text-[1rem] leading-relaxed font-medium tracking-tight text-foreground">
+        {profile.beliefs.map((belief) => (
+          <li key={belief}>{belief}</li>
         ))}
-      </div>
+      </ul>
 
       <div className="mt-10 split:mt-auto split:pt-10">
         <ContactList />
       </div>
+    </div>
+  );
+}
+
+/** The two intro paragraphs, shown at the top of the About tab. */
+export function IntroParagraphs({ className }: { className?: string }) {
+  return (
+    <div className={className}>
+      {profile.intro.map((paragraph) => (
+        <p key={paragraph}>{emphasize(paragraph)}</p>
+      ))}
     </div>
   );
 }
