@@ -202,6 +202,11 @@ function PinIcon() {
   );
 }
 
+/**
+ * One filter: an icon, then its pills on a single line. However many options
+ * there are, the line scrolls sideways (trackpad, touch, or the mouse wheel)
+ * and fades at whichever edge has more, so it never grows taller.
+ */
 function FilterRow<T extends string>({
   label,
   icon,
@@ -216,31 +221,73 @@ function FilterRow<T extends string>({
   onChange: (value: T | null) => void;
 }) {
   const choices: { value: T | null; label: string }[] = [{ value: null, label: "All" }, ...options];
+  const scrollerRef = useRef<HTMLDivElement>(null);
+
+  // Mark which edges have more pills past them, for the fades.
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const update = () => {
+      const max = scroller.scrollWidth - scroller.clientWidth;
+      scroller.toggleAttribute("data-more-start", scroller.scrollLeft > 1);
+      scroller.toggleAttribute("data-more-end", scroller.scrollLeft < max - 1);
+    };
+    // A mouse wheel turns the line while it can still move that way, then
+    // hands back to the page.
+    const wheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+      const max = scroller.scrollWidth - scroller.clientWidth;
+      if (max <= 0) return;
+      const next = scroller.scrollLeft + event.deltaY;
+      if ((event.deltaY < 0 && scroller.scrollLeft <= 0) || (event.deltaY > 0 && scroller.scrollLeft >= max)) return;
+      event.preventDefault();
+      scroller.scrollLeft = Math.max(0, Math.min(max, next));
+    };
+    update();
+    scroller.addEventListener("scroll", update, { passive: true });
+    scroller.addEventListener("wheel", wheel, { passive: false });
+    const observer = new ResizeObserver(update);
+    observer.observe(scroller);
+    return () => {
+      scroller.removeEventListener("scroll", update);
+      scroller.removeEventListener("wheel", wheel);
+      observer.disconnect();
+    };
+  }, []);
+
+  // Keep the chosen pill in view.
+  useEffect(() => {
+    const selected = scrollerRef.current?.querySelector<HTMLElement>('[aria-checked="true"]');
+    selected?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+  }, [value]);
+
   return (
-    <div role="radiogroup" aria-label={label} className="filter-row flex flex-wrap items-center gap-1.5">
-      <span title={label} className="mr-1.5 grid size-7 place-items-center text-faint">
+    <div role="radiogroup" aria-label={label} className="filter-row flex items-center gap-1.5">
+      <span title={label} className="mr-1.5 grid size-7 shrink-0 place-items-center text-faint">
         {icon}
       </span>
-      {choices.map((choice) => {
-        const selected = choice.value === value;
-        return (
-          <button
-            key={choice.label}
-            type="button"
-            role="radio"
-            aria-checked={selected}
-            onClick={() => onChange(choice.value)}
-            className={cn(
-              "rounded-full px-3 py-1 text-[0.78rem] ring-1 transition-[background-color,color,box-shadow,scale] duration-200 ease-[var(--ease-out-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.96]",
-              selected
-                ? "bg-foreground text-background ring-foreground"
-                : "bg-card/70 text-muted-foreground ring-border hover:text-foreground",
-            )}
-          >
-            {choice.label}
-          </button>
-        );
-      })}
+      <div ref={scrollerRef} className="filter-scroller -my-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-0.5 py-1">
+        {choices.map((choice) => {
+          const selected = choice.value === value;
+          return (
+            <button
+              key={choice.label}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => onChange(choice.value)}
+              className={cn(
+                "shrink-0 rounded-full px-3 py-1 text-[0.78rem] whitespace-nowrap ring-1 transition-[background-color,color,box-shadow,scale] duration-200 ease-[var(--ease-out-soft)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring active:scale-[0.96]",
+                selected
+                  ? "bg-foreground text-background ring-foreground"
+                  : "bg-card/70 text-muted-foreground ring-border hover:text-foreground",
+              )}
+            >
+              {choice.label}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

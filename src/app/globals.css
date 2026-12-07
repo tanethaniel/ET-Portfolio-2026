@@ -374,6 +374,25 @@
   }
 }
 
+/* Gallery filter pills: one line that scrolls sideways, without a scrollbar,
+   fading at an edge only while there are more pills past it. */
+.filter-scroller {
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  --fade-start: 0px;
+  --fade-end: 0px;
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+}
+.filter-scroller::-webkit-scrollbar {
+  display: none;
+}
+.filter-scroller[data-more-start] {
+  --fade-start: 2rem;
+}
+.filter-scroller[data-more-end] {
+  --fade-end: 2rem;
+}
+
 /* Gallery wall: columns drift past forever, fading out at the top and bottom
    edges. It holds still under the pointer or focus, so a photo is easy to pick. */
 .gallery-drift {
