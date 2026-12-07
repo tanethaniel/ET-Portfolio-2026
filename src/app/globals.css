@@ -76,6 +76,21 @@
 }
 
 
+/*
+ * The section tabs' lens (glisse). Pressed, the thumb lifts into a glass lens;
+ * the library's defaults grey it, darken its rim and drop a cool shadow, which
+ * on the warm paper read as a dark frame. Keep the lifted thumb white, with no
+ * dark overlay or rim, and only a faint warm shadow.
+ */
+:root .lg-segmented {
+  --lg-segment-lens: rgb(255 255 255 / 0.5);
+  --lg-lens: rgb(255 255 255 / 0.5);
+  --lg-selection: transparent;
+  --lg-tab-selection: transparent;
+  --lg-lens-drop: rgb(70 52 25 / 0.08);
+  --lg-lens-shine: 0;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
