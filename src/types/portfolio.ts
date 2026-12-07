@@ -57,7 +57,13 @@ export interface Photo {
   /** Pixel size, so the gallery can keep each photo's shape. */
   width?: number;
   height?: number;
+  /** Where it was taken, for the gallery's location filter. */
+  location?: string;
+  /** What it was shot on, for the gallery's medium filter. */
+  medium?: PhotoMedium;
 }
+
+export type PhotoMedium = "film" | "iphone" | "camera";
 
 export interface Place {
   name: string;

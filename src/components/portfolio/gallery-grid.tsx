@@ -1,18 +1,75 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { Photo } from "@/types/portfolio";
+import type { Photo, PhotoMedium } from "@/types/portfolio";
+
+const MEDIUMS: { value: PhotoMedium; label: string }[] = [
+  { value: "film", label: "Film" },
+  { value: "camera", label: "Camera" },
+  { value: "iphone", label: "iPhone" },
+];
+
+/** How fast the wall drifts, in px per second. */
+const DRIFT_SPEED = 26;
+
+/** Deal photos round-robin across places, so the wall doesn't run a whole city at once. */
+function mixByPlace(photos: Photo[]) {
+  const groups = new Map<string, Photo[]>();
+  for (const photo of photos) {
+    const key = photo.location ?? photo.src;
+    groups.set(key, [...(groups.get(key) ?? []), photo]);
+  }
+  const queues = [...groups.values()];
+  const mixed: Photo[] = [];
+  while (mixed.length < photos.length) {
+    for (const queue of queues) {
+      const next = queue.shift();
+      if (next) mixed.push(next);
+    }
+  }
+  return mixed;
+}
+
+/** Split photos into columns, each photo going to the shortest one so far. */
+function toColumns(photos: { photo: Photo; index: number }[], count: number) {
+  const columns = Array.from({ length: count }, () => ({ height: 0, items: [] as typeof photos }));
+  for (const item of photos) {
+    const shortest = columns.reduce((a, b) => (b.height < a.height ? b : a));
+    shortest.items.push(item);
+    shortest.height += (item.photo.height ?? 1067) / (item.photo.width ?? 1600);
+  }
+  return columns.map((column) => column.items);
+}
 
 /**
- * Photos in two masonry columns, each at its own shape. A photo opens in a lightbox, where the
- * arrow keys step through the rest and Escape closes it.
+ * Photos with filters for where they were taken and what they were shot on.
+ * Unfiltered, they form a slowly drifting wall that loops forever (paused
+ * while the pointer or focus is on it); filtered, a still masonry grid. Any
+ * photo opens in a lightbox, where the arrow keys step through the rest and
+ * Escape closes it.
  */
 export function GalleryGrid({ photos }: { photos: Photo[] }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState<number | null>(null);
+  const [location, setLocation] = useState<string | null>(null);
+  const [medium, setMedium] = useState<PhotoMedium | null>(null);
+
+  const locations = useMemo(
+    () => [...new Set(photos.map((photo) => photo.location).filter((place): place is string => Boolean(place)))],
+    [photos],
+  );
+  const mediums = MEDIUMS.filter(({ value }) => photos.some((photo) => photo.medium === value));
+  const everything = !location && !medium;
+  const list = useMemo(
+    () =>
+      everything
+        ? mixByPlace(photos)
+        : photos.filter((photo) => (!location || photo.location === location) && (!medium || photo.medium === medium)),
+    [photos, everything, location, medium],
+  );
 
   const show = (index: number) => {
     setOpen(index);
@@ -20,8 +77,8 @@ export function GalleryGrid({ photos }: { photos: Photo[] }) {
   };
   const close = () => dialogRef.current?.close();
   const step = useCallback(
-    (by: number) => setOpen((i) => (i === null ? i : (i + by + photos.length) % photos.length)),
-    [photos.length],
+    (by: number) => setOpen((i) => (i === null ? i : (i + by + list.length) % list.length)),
+    [list.length],
   );
 
   useEffect(() => {
@@ -40,35 +97,40 @@ export function GalleryGrid({ photos }: { photos: Photo[] }) {
     };
   }, [step]);
 
-  const current = open === null ? null : photos[open];
+  const current = open === null ? null : list[open];
+  const items = list.map((photo, index) => ({ photo, index }));
 
   return (
     <>
-      <ul className="columns-2 gap-3">
-        {photos.map((photo, i) => (
-          <li key={photo.src} className="mb-3 break-inside-avoid">
-            <button
-              type="button"
-              onClick={() => show(i)}
-              aria-label={`Open photo: ${photo.caption}`}
-              className="group relative block w-full overflow-hidden rounded-[0.9rem] bg-secondary ring-1 ring-border/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              <Image
-                src={photo.src}
-                alt={photo.alt}
-                width={photo.width ?? 1600}
-                height={photo.height ?? 1067}
-                sizes="(min-width: 1024px) 320px, 50vw"
-                className="h-auto w-full transition-[scale] duration-500 ease-[var(--ease-out-soft)] group-hover:scale-[1.03]"
-              />
-              {/* Caption: fades up over a soft shade on hover and focus. */}
-              <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/45 to-transparent px-3 pt-8 pb-2.5 text-left text-[0.8rem] font-medium text-white opacity-0 translate-y-1 transition-[opacity,translate] duration-200 ease-[var(--ease-out-soft)] group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
-                {photo.caption}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      <div className="mb-5 space-y-2">
+        <FilterRow label="Medium" options={mediums} value={medium} onChange={(value) => setMedium(value as PhotoMedium | null)} />
+        <FilterRow
+          label="Location"
+          options={locations.map((place) => ({ value: place, label: place }))}
+          value={location}
+          onChange={setLocation}
+        />
+      </div>
+
+      <div key={`${location}-${medium}`} className="view-swap">
+        {list.length === 0 ? (
+          <p className="py-16 text-center text-[0.9rem] text-muted-foreground">No photos here yet.</p>
+        ) : everything ? (
+          <DriftWall columns={toColumns(items, 2)} onOpen={show} />
+        ) : (
+          <div className="grid grid-cols-2 items-start gap-3">
+            {toColumns(items, 2).map((column, c) => (
+              <ul key={c} className="space-y-3">
+                {column.map(({ photo, index }) => (
+                  <li key={photo.src}>
+                    <Tile photo={photo} onOpen={() => show(index)} />
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        )}
+      </div>
 
       <dialog
         ref={dialogRef}
@@ -94,7 +156,7 @@ export function GalleryGrid({ photos }: { photos: Photo[] }) {
             <figcaption className="mt-3 flex items-center justify-between gap-4 text-[0.9rem] text-white/90">
               <span>{current.caption}</span>
               <span className="tabular-nums text-white/60">
-                {(open ?? 0) + 1} / {photos.length}
+                {(open ?? 0) + 1} / {list.length}
               </span>
             </figcaption>
           </figure>
@@ -113,6 +175,127 @@ export function GalleryGrid({ photos }: { photos: Photo[] }) {
         </LightboxButton>
       </dialog>
     </>
+  );
+}
+
+function FilterRow<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: { value: T; label: string }[];
+  value: T | null;
+  onChange: (value: T | null) => void;
+}) {
+  const choices: { value: T | null; label: string }[] = [{ value: null, label: "All" }, ...options];
+  return (
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap items-center gap-1.5">
+      <span className="mr-1 w-16 text-[0.75rem] text-faint">{label}</span>
+      {choices.map((choice) => {
+        const selected = choice.value === value;
+        return (
+          <button
+            key={choice.label}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            onClick={() => onChange(choice.value)}
+            className={cn(
+              "rounded-full px-3 py-1 text-[0.78rem] ring-1 transition-[background-color,color,box-shadow,scale] duration-200 ease-[var(--ease-out-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.96]",
+              selected
+                ? "bg-foreground text-background ring-foreground"
+                : "bg-card/70 text-muted-foreground ring-border hover:text-foreground",
+            )}
+          >
+            {choice.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function Tile({ photo, onOpen, hidden }: { photo: Photo; onOpen: () => void; hidden?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      tabIndex={hidden ? -1 : undefined}
+      aria-label={`Open photo: ${photo.caption}`}
+      className="group relative block w-full overflow-hidden rounded-[0.9rem] bg-secondary ring-1 ring-border/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      <Image
+        src={photo.src}
+        alt={hidden ? "" : photo.alt}
+        width={photo.width ?? 1600}
+        height={photo.height ?? 1067}
+        sizes="(min-width: 1024px) 320px, 50vw"
+        className="h-auto w-full transition-[scale] duration-500 ease-[var(--ease-out-soft)] group-hover:scale-[1.03]"
+      />
+      {/* Caption: fades up over a soft shade on hover and focus. */}
+      <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/45 to-transparent px-3 pt-8 pb-2.5 text-left text-[0.8rem] font-medium text-white opacity-0 translate-y-1 transition-[opacity,translate] duration-200 ease-[var(--ease-out-soft)] group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+        {photo.caption}
+      </span>
+    </button>
+  );
+}
+
+/**
+ * Columns that drift past forever, in opposite directions. Each column holds
+ * its photos twice and slides up by one set, so the loop has no seam; the
+ * second set is hidden from keyboards and screen readers.
+ */
+function DriftWall({
+  columns,
+  onOpen,
+}: {
+  columns: { photo: Photo; index: number }[][];
+  onOpen: (index: number) => void;
+}) {
+  const tracks = useRef<(HTMLDivElement | null)[]>([]);
+
+  // Pace each column by its own length, so all drift at the same speed.
+  useEffect(() => {
+    const pace = () => {
+      for (const track of tracks.current) {
+        if (track) track.style.setProperty("--drift-duration", `${track.scrollHeight / 2 / DRIFT_SPEED}s`);
+      }
+    };
+    pace();
+    const observer = new ResizeObserver(pace);
+    for (const track of tracks.current) if (track) observer.observe(track);
+    return () => observer.disconnect();
+  }, [columns]);
+
+  return (
+    <div className="gallery-drift grid h-[min(44rem,78dvh)] grid-cols-2 gap-3 overflow-hidden">
+      {columns.map((column, c) => (
+        <div
+          key={c}
+          ref={(el) => {
+            tracks.current[c] = el;
+          }}
+          className={cn("gallery-drift-track", c % 2 === 1 && "gallery-drift-track-down")}
+        >
+          {[0, 1].map((copy) => (
+            <ul
+              key={copy}
+              aria-hidden={copy === 1 || undefined}
+              inert={copy === 1 || undefined}
+              className={copy === 1 ? "gallery-drift-copy" : undefined}
+            >
+              {column.map(({ photo, index }) => (
+                <li key={photo.src} className="pb-3">
+                  <Tile photo={photo} hidden={copy === 1} onOpen={() => onOpen(index)} />
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      ))}
+    </div>
   );
 }
 

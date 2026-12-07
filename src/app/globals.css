@@ -321,6 +321,39 @@
   display: none;
 }
 
+/* Gallery wall: columns drift past forever, fading out at the top and bottom
+   edges. It holds still under the pointer or focus, so a photo is easy to pick. */
+.gallery-drift {
+  mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
+}
+@keyframes gallery-drift {
+  to {
+    translate: 0 -50%;
+  }
+}
+.gallery-drift-track {
+  animation: gallery-drift var(--drift-duration, 60s) linear infinite;
+}
+.gallery-drift-track-down {
+  animation-direction: reverse;
+}
+.gallery-drift:hover .gallery-drift-track,
+.gallery-drift:focus-within .gallery-drift-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery-drift {
+    overflow-y: auto;
+    mask-image: none;
+  }
+  .gallery-drift-track {
+    animation: none;
+  }
+  .gallery-drift-copy {
+    display: none;
+  }
+}
+
 /* Gallery lightbox: the backdrop fades in and the photo settles up from 96%. */
 @keyframes gallery-in {
   from {
