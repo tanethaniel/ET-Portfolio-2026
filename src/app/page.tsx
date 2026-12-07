@@ -16,16 +16,6 @@ import { experience, photos, principles, profile, writing } from "@/content/site
 const prose = "space-y-4 leading-[1.75] text-muted-foreground";
 
 const tabs = [
-  { id: "work", label: "Work", content: <ProjectShowcase projects={projects} /> },
-  {
-    id: "experience",
-    label: "Experience",
-    content: (
-      <div className="pt-2">
-        <ExperienceList roles={experience} />
-      </div>
-    ),
-  },
   {
     id: "about",
     label: "About",
@@ -51,6 +41,16 @@ const tabs = [
           <ChipList items={principles} label="Principles" />
         </Section>
       </>
+    ),
+  },
+  { id: "work", label: "Work", content: <ProjectShowcase projects={projects} /> },
+  {
+    id: "experience",
+    label: "Experience",
+    content: (
+      <div className="pt-2">
+        <ExperienceList roles={experience} />
+      </div>
     ),
   },
   {

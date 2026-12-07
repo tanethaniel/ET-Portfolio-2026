@@ -6,8 +6,11 @@ import type { LayoutMorph } from "./layout-toggle";
 const CELL_W = 9;
 const CELL_H = 12;
 const FONT = '500 8px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
-const BAND = 200; // px, how far the bits trail behind the wave's edge
-const LEAD = 70; // px, how far they run ahead of it, over the old view
+const BAND = 300; // px, how far the bits trail behind the wave's edge
+const LEAD = 110; // px, how far they run ahead of it, over the old view
+const ECHO_AT = 0.6; // a fainter second ring follows at this share of the edge's radius
+const ECHO_WIDTH = 46;
+const DRIFT = 7; // px, how far bits near the edge are blown outward
 const BITS_LEVELS = 6;
 
 const easeOutCubic = (p: number) => 1 - (1 - p) ** 3;
@@ -59,7 +62,8 @@ export function LayoutMorphOverlay() {
       ctx.clearRect(0, 0, width, height);
       if (!morph) return;
 
-      const p = Math.min(1, (t - morph.start) / morph.duration);
+      // The first frame can carry a timestamp from just before the click; clamp it.
+      const p = Math.min(1, Math.max(0, (t - morph.start) / morph.duration));
       const front = morph.radius * easeOutCubic(p);
       // Past the far corner the band thins away instead of stopping dead.
       const fade = p < 0.85 ? 1 : 1 - (p - 0.85) / 0.15;
@@ -82,7 +86,8 @@ export function LayoutMorphOverlay() {
 
       // Bits across the band, flickering fast, brightest near the edge.
       const buckets: { x: number; y: number; ch: string }[][] = Array.from({ length: BITS_LEVELS }, () => []);
-      const tick = Math.floor(t / 45);
+      const tick = Math.floor(t / 32);
+      const echo = front * ECHO_AT;
       const c0 = Math.max(0, Math.floor((morph.x - outer) / CELL_W));
       const c1 = Math.min(Math.ceil(width / CELL_W), Math.ceil((morph.x + outer) / CELL_W));
       const r0 = Math.max(0, Math.floor((morph.y - outer) / CELL_H));
@@ -92,16 +97,29 @@ export function LayoutMorphOverlay() {
         for (let c = c0; c <= c1; c++) {
           const x = c * CELL_W + CELL_W / 2;
           const d = Math.hypot(x - morph.x, y - morph.y);
-          if (d > outer || d < inner) continue;
+          if (d > outer) continue;
+          const i = r * 4099 + c;
+          const seed = hash(i);
+          const ch = hash(i * 7919 + tick) & 1 ? "1" : "0";
+
+          if (d < inner) {
+            // The echo: a thin, sparse ring of bits that trails the wave.
+            const e = 1 - Math.abs(d - echo) / ECHO_WIDTH;
+            if (e > 0 && seed % 1000 < e * 450) buckets[Math.max(0, Math.min(2, Math.floor(e * 3 * fade)))].push({ x, y, ch });
+            continue;
+          }
+
           // 0 at the edge, rising to 1 at either side of the band.
           const depth = d <= front ? (front - d) / BAND : (d - front) / LEAD;
-          const i = r * 4099 + c;
-          // Thin out toward the inner side so the new view shows through.
-          if ((hash(i) % 1000) / 1000 < depth * 0.9) continue;
+          // Thin out toward both sides so each view shows through.
+          if ((seed % 1000) / 1000 < depth * 0.9) continue;
           const level = Math.min(BITS_LEVELS - 1, Math.floor((1 - depth) * fade * BITS_LEVELS));
-          if (level < 0) continue;
-          const ch = hash(i * 7919 + tick) & 1 ? "1" : "0";
-          buckets[level].push({ x, y, ch });
+          if (!(level >= 0)) continue;
+          // Bits near the edge are blown outward and wobble as the wave passes.
+          const push = (1 - depth) * DRIFT + Math.sin(t * 0.018 + (seed % 628) / 100) * 2.5 * (1 - depth);
+          const ux = d > 0 ? (x - morph.x) / d : 0;
+          const uy = d > 0 ? (y - morph.y) / d : 0;
+          buckets[level].push({ x: x + ux * push, y: y + uy * push, ch });
         }
       }
       ctx.font = FONT;
@@ -109,8 +127,13 @@ export function LayoutMorphOverlay() {
       ctx.textBaseline = "middle";
       buckets.forEach((bucket, b) => {
         ctx.fillStyle = bitStyles[b];
+        // The brightest bits, right on the edge, carry a soft glow.
+        const lit = b >= BITS_LEVELS - 2;
+        ctx.shadowColor = lit ? bitStyles[BITS_LEVELS - 1] : "transparent";
+        ctx.shadowBlur = lit ? 8 : 0;
         for (const g of bucket) ctx.fillText(g.ch, g.x, g.y);
       });
+      ctx.shadowBlur = 0;
 
       if (p >= 1) morph = null;
     };

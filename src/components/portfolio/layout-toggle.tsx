@@ -18,7 +18,7 @@ export interface LayoutMorph {
   duration: number;
 }
 
-const MORPH_MS = 550;
+const MORPH_MS = 1000;
 /** easeOutCubic: starts at once from the button. The background uses the same curve to keep its ripple on the edge. */
 const MORPH_EASING = "cubic-bezier(0.33, 1, 0.68, 1)";
 
