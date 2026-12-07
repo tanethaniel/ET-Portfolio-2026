@@ -11,6 +11,8 @@ const RIPPLE_SPEED = 0.45; // px per ms
 const RIPPLE_WIDTH = 46;
 const RIPPLE_LIFE = 1400; // ms
 const MAX_RIPPLES = 4;
+const CLEAR_GAP = 24; // empty space kept beside the content column
+const EDGE_FADE = 60; // dots grow back to full size over this distance
 
 type Rgb = [number, number, number];
 
@@ -30,9 +32,17 @@ function smoothstep(t: number) {
   return t * t * (3 - 2 * t);
 }
 
+/** 0 inside the content column (and its gap), rising to 1 a little way outside it. */
+function edgeScale(x: number, left: number, right: number) {
+  const outside = x < left ? left - x : x > right ? x - right : -1;
+  if (outside < CLEAR_GAP) return 0;
+  return Math.min(1, (outside - CLEAR_GAP) / EDGE_FADE);
+}
+
 /**
- * A fixed, full-viewport dot grid that reacts to the pointer: nearby dots swell,
- * take on the accent color and drift away from the cursor. Clicks send out a ripple.
+ * A fixed, full-viewport dot grid in the margins beside the page's content
+ * (the element marked data-dot-exclude). Dots near the pointer swell, take on
+ * the accent color and drift away from the cursor; clicks send out a ripple.
  */
 export function DotGridBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -46,18 +56,14 @@ export function DotGridBackground() {
     let width = 0;
     let height = 0;
     let dpr = 1;
-    let dot: Rgb = [20, 24, 31];
-    let active: Rgb = [74, 138, 104];
+    const dot = readRgb("--dot", [20, 24, 31]);
+    const active = readRgb("--dot-active", [74, 138, 104]);
     let frame = 0;
 
     // Eased pointer state; strength fades in/out as the pointer enters or leaves.
     const pointer = { x: -9999, y: -9999, tx: -9999, ty: -9999, strength: 0, target: 0 };
     const ripples: Ripple[] = [];
 
-    const readColors = () => {
-      dot = readRgb("--dot", dot);
-      active = readRgb("--dot-active", active);
-    };
 
     const resize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -82,6 +88,10 @@ export function DotGridBackground() {
         }
       }
 
+      const content = document.querySelector("[data-dot-exclude]")?.getBoundingClientRect();
+      const left = content ? content.left : width / 2;
+      const right = content ? content.right : width / 2;
+
       const offsetX = ((width % SPACING) + SPACING) / 2;
       const offsetY = ((height % SPACING) + SPACING) / 2;
       const lit: { x: number; y: number; r: number; e: number }[] = [];
@@ -90,6 +100,8 @@ export function DotGridBackground() {
       ctx.beginPath();
       for (let y = offsetY; y < height; y += SPACING) {
         for (let x = offsetX; x < width; x += SPACING) {
+          const scale = edgeScale(x, left, right);
+          if (scale === 0) continue;
           let e = 0;
           let dx = 0;
           let dy = 0;
@@ -121,7 +133,8 @@ export function DotGridBackground() {
 
           // A slow travelling swell keeps the grid alive when nothing else is happening.
           const ambient = animate ? 0.25 * (1 + Math.sin(x * 0.012 + y * 0.009 - now * 0.0007)) : 0;
-          const radius = BASE_RADIUS + ambient * 0.35;
+          const radius = (BASE_RADIUS + ambient * 0.35) * scale;
+          e *= scale;
 
           if (e > 0.02) {
             lit.push({ x: x + dx, y: y + dy, r: radius + e * 1.7, e });
@@ -181,15 +194,14 @@ export function DotGridBackground() {
       if (reducedMotion.matches) draw(0, false);
     };
 
-    readColors();
     resize();
     start();
 
-    const themeObserver = new MutationObserver(() => {
-      readColors();
+    // The content column moves when the layout changes; a still grid has to redraw for it.
+    const layoutObserver = new MutationObserver(() => {
       if (reducedMotion.matches) draw(0, false);
     });
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    layoutObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-layout"] });
 
     window.addEventListener("resize", onResize);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
@@ -201,7 +213,7 @@ export function DotGridBackground() {
 
     return () => {
       cancelAnimationFrame(frame);
-      themeObserver.disconnect();
+      layoutObserver.disconnect();
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerdown", onPointerDown);

@@ -21,20 +21,18 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f9f8f6" },
-    { media: "(prefers-color-scheme: dark)", color: "#101318" },
-  ],
+  themeColor: "#f9f8f6",
+  colorScheme: "light",
 };
 
-// Applies the saved or system theme before paint, so there is no flash.
-const themeScript = `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
+// Restores the visitor's split or stacked choice before paint, so the layout doesn't jump.
+const layoutScript = `try{if(localStorage.getItem("layout")==="stacked")document.documentElement.dataset.layout="stacked"}catch(e){}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${inter.variable} ${syne.variable} antialiased`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: layoutScript }} />
       </head>
       <body className="min-h-dvh bg-background text-foreground">
         <DotGridBackground />

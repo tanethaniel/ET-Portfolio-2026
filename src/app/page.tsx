@@ -1,38 +1,38 @@
 import { ChipList } from "@/components/portfolio/chip-list";
 import { ExperienceList } from "@/components/portfolio/experience-list";
-import { Hero } from "@/components/portfolio/hero";
+import { HomeTabs } from "@/components/portfolio/home-tabs";
+import { IntroPanel } from "@/components/portfolio/intro-panel";
+import { LayoutToggle } from "@/components/portfolio/layout-toggle";
 import { NowList } from "@/components/portfolio/now-list";
-import { PageShell } from "@/components/portfolio/page-shell";
 import { PhotoStrip } from "@/components/portfolio/photo-strip";
-import { ProjectList } from "@/components/portfolio/project-list";
+import { ProjectCards } from "@/components/portfolio/project-cards";
 import { Section } from "@/components/portfolio/section";
-import { SocialLinks } from "@/components/portfolio/social-links";
+import { SiteFooter } from "@/components/portfolio/site-footer";
 import { TextLink } from "@/components/portfolio/text-link";
 import { WritingList } from "@/components/portfolio/writing-list";
 import { projects } from "@/content/projects";
 import { experience, photos, principles, profile, writing } from "@/content/site";
 
-export default function Home() {
-  return (
-    <PageShell>
-      <Hero />
+const prose = "space-y-4 leading-[1.75] text-muted-foreground";
 
-      <Section id="now" title="Now" index={1}>
-        <NowList />
-      </Section>
-
-      <Section id="work" title="Selected work" aside={`${projects.length} projects`} index={2}>
-        <ProjectList projects={projects} />
-      </Section>
-
-      <Section id="experience" title="Experience" index={3}>
+const tabs = [
+  { id: "work", label: "Work", content: <ProjectCards projects={projects} /> },
+  {
+    id: "experience",
+    label: "Experience",
+    content: (
+      <div className="pt-2">
         <ExperienceList roles={experience} />
-      </Section>
-
-      <Section id="about" title="Off the clock" index={4}>
-        <PhotoStrip photos={photos} />
-        <div className="mt-6 space-y-4 leading-[1.75] text-muted-foreground">
-          {profile.about.map((paragraph) => (
+      </div>
+    ),
+  },
+  {
+    id: "about",
+    label: "About",
+    content: (
+      <>
+        <div className={prose}>
+          {[...profile.intro.slice(2), ...profile.about].map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
         </div>
@@ -41,23 +41,54 @@ export default function Home() {
             <li key={belief}>{belief}</li>
           ))}
         </ul>
-      </Section>
-
-      <Section id="principles" title="Principles" index={5}>
-        <ChipList items={principles} label="Principles" />
-      </Section>
-
-      <Section id="writing" title="Writing" aside={<TextLink href={writing.href}>Substack</TextLink>} index={6}>
-        <p className="mb-4 leading-[1.75] text-muted-foreground">{writing.blurb}</p>
-        <WritingList posts={writing.posts} />
-      </Section>
-
-      <Section id="contact" title="Get in touch" index={7}>
-        <p className="leading-[1.75] text-muted-foreground">
-          {profile.contactBlurb} Email me at <TextLink href={`mailto:${profile.email}`}>{profile.email}</TextLink>.
+        <Section id="now" title="Now" className="pt-12">
+          <NowList />
+        </Section>
+        <Section id="off-the-clock" title="Off the clock" className="pt-12">
+          <PhotoStrip photos={photos} />
+        </Section>
+        <Section id="principles" title="Principles" className="pt-12">
+          <ChipList items={principles} label="Principles" />
+        </Section>
+      </>
+    ),
+  },
+  {
+    id: "writing",
+    label: "Writing",
+    content: (
+      <>
+        <p className="mb-4 leading-[1.75] text-muted-foreground">
+          {writing.blurb} Browse more on my <TextLink href={writing.href}>Substack</TextLink>.
         </p>
-        <SocialLinks labels className="mt-5 gap-2" />
-      </Section>
-    </PageShell>
+        <WritingList posts={writing.posts} />
+      </>
+    ),
+  },
+];
+
+export default function Home() {
+  return (
+    <>
+      <LayoutToggle />
+      <div className="relative z-10 px-6 split:px-10">
+        <div
+          data-dot-exclude
+          className="mx-auto w-full max-w-[40rem] split:grid split:max-w-[66rem] split:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] split:gap-x-16"
+        >
+          <aside className="split:sticky split:top-0 split:h-dvh split:overflow-y-auto split:py-16">
+            <IntroPanel />
+          </aside>
+          <main
+            id="main"
+            className="reveal pt-12 split:pt-[3.1rem]"
+            style={{ "--reveal-delay": "150ms" } as React.CSSProperties}
+          >
+            <HomeTabs tabs={tabs} />
+            <SiteFooter />
+          </main>
+        </div>
+      </div>
+    </>
   );
 }
