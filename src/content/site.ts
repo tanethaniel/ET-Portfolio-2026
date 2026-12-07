@@ -100,6 +100,14 @@ export const photos: Photo[] = [
   { src: "/images/about-4.webp", alt: "Ethaniel receiving the Top Male Grad award at UBC Sauder", caption: "Top Male Grad" },
 ];
 
+/** The Gallery tab. Add a photo by putting it in public/images and listing it here. */
+export const gallery: Photo[] = [
+  ...photos,
+  { src: "/images/sauder-icc-2.webp", alt: "The UBC team on stage holding trophies under a University of British Columbia banner", caption: "On stage for UBC" },
+  { src: "/images/sauder-icc-3.webp", alt: "Four team members in suits beside a Sauder Summit Global Case Competition banner", caption: "Sauder Summit" },
+  { src: "/images/sauder-icc-4.webp", alt: "A team presenting a case for The Warehouse Group in a lecture hall", caption: "Presenting the case" },
+];
+
 export const socials: SocialLink[] = [
   { label: "LinkedIn", href: "https://linkedin.com/in/ethanieltan", icon: "linkedin" },
   { label: "X", href: "https://x.com/ethanielet", icon: "x" },

@@ -220,23 +220,23 @@
   translate: 0 3.5rem;
   opacity: 0;
   transition:
-    translate 0s linear 260ms,
-    opacity 0s linear 260ms;
+    translate 0s linear 460ms,
+    opacity 0s linear 460ms;
 }
 .group:focus-visible .peek-card {
   translate: 0 0;
   opacity: 1;
   transition:
-    translate 450ms var(--ease-out-soft) calc(120ms + var(--d)),
-    opacity 250ms ease-out calc(120ms + var(--d));
+    translate 700ms var(--ease-out-soft) calc(200ms + var(--d)),
+    opacity 400ms ease-out calc(200ms + var(--d));
 }
 @media (hover: hover) and (pointer: fine) {
   .group:hover .peek-card {
     translate: 0 0;
     opacity: 1;
     transition:
-      translate 450ms var(--ease-out-soft) calc(120ms + var(--d)),
-      opacity 250ms ease-out calc(120ms + var(--d));
+      translate 700ms var(--ease-out-soft) calc(200ms + var(--d)),
+      opacity 400ms ease-out calc(200ms + var(--d));
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -293,4 +293,32 @@
 }
 ::view-transition-old(layout-morph) {
   display: none;
+}
+
+/* Gallery lightbox: the backdrop fades in and the photo settles up from 96%. */
+@keyframes gallery-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+@keyframes gallery-fade {
+  from {
+    opacity: 0;
+  }
+}
+.gallery-dialog[open] {
+  animation: gallery-in 240ms var(--ease-out-soft);
+}
+.gallery-dialog[open]::backdrop {
+  animation: gallery-fade 200ms ease-out;
+}
+/* Stepping to another photo: a quick crossfade, no movement. */
+.gallery-photo {
+  animation: gallery-fade 180ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery-dialog[open] {
+    animation-name: gallery-fade;
+  }
 }

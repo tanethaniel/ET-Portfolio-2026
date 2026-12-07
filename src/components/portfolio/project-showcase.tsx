@@ -117,7 +117,7 @@ function ProjectRow({ project }: { project: Project }) {
   return (
     <Link
       href={`/projects/${project.slug}`}
-      className="group block rounded-2xl px-3 py-2.5 transition-colors duration-200 hover:bg-secondary/80 focus-visible:bg-secondary/80 focus-visible:outline-2 focus-visible:outline-ring"
+      className="group block rounded-2xl px-3 py-2.5 transition-colors duration-300 hover:bg-secondary/80 focus-visible:bg-secondary/80 focus-visible:outline-2 focus-visible:outline-ring"
     >
       <div className="flex items-start gap-3.5">
         <ProjectThumb
@@ -134,7 +134,7 @@ function ProjectRow({ project }: { project: Project }) {
               <span className="tabular-nums">{project.date}</span>
               <ArrowUpRight
                 aria-hidden="true"
-                className="size-3.5 -translate-x-0.5 text-foreground opacity-0 transition-[opacity,translate] duration-200 ease-[var(--ease-out-soft)] group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+                className="size-3.5 -translate-x-0.5 text-foreground opacity-0 transition-[opacity,translate] duration-300 ease-[var(--ease-out-soft)] group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
               />
             </span>
           </div>
@@ -147,7 +147,7 @@ function ProjectRow({ project }: { project: Project }) {
       {/* Peek: the row opens and a fan of detail cards rises into view. */}
       <div
         aria-hidden="true"
-        className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-[250ms] ease-[var(--ease-out-soft)] group-hover:grid-rows-[1fr] group-focus-visible:grid-rows-[1fr] motion-reduce:transition-none"
+        className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-[450ms] ease-[var(--ease-out-soft)] group-hover:grid-rows-[1fr] group-focus-visible:grid-rows-[1fr] motion-reduce:transition-none"
       >
         <div className="min-h-0 overflow-hidden">
           <PeekCards project={project} />
@@ -162,10 +162,10 @@ function ProjectRow({ project }: { project: Project }) {
  * the arc's top, tilt, stacking order, and its turn in the rise (center first).
  */
 const fan = [
-  { x: "-168px", y: "14px", r: "-7deg", z: 1, d: "70ms" },
+  { x: "-168px", y: "14px", r: "-7deg", z: 1, d: "120ms" },
   { x: "-58px", y: "0px", r: "-2deg", z: 4, d: "0ms" },
-  { x: "52px", y: "4px", r: "3deg", z: 3, d: "35ms" },
-  { x: "160px", y: "16px", r: "8deg", z: 2, d: "105ms" },
+  { x: "52px", y: "4px", r: "3deg", z: 3, d: "60ms" },
+  { x: "160px", y: "16px", r: "8deg", z: 2, d: "180ms" },
 ];
 
 function PeekCards({ project }: { project: Project }) {

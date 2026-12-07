@@ -1,4 +1,5 @@
 import { ChipList } from "@/components/portfolio/chip-list";
+import { GalleryGrid } from "@/components/portfolio/gallery-grid";
 import { HomeTabs } from "@/components/portfolio/home-tabs";
 import { IntroPanel } from "@/components/portfolio/intro-panel";
 import { LayoutToggle } from "@/components/portfolio/layout-toggle";
@@ -10,7 +11,7 @@ import { SiteFooter } from "@/components/portfolio/site-footer";
 import { TextLink } from "@/components/portfolio/text-link";
 import { WritingList } from "@/components/portfolio/writing-list";
 import { projects } from "@/content/projects";
-import { photos, principles, profile, writing } from "@/content/site";
+import { gallery, photos, principles, profile, writing } from "@/content/site";
 
 const prose = "space-y-4 leading-[1.75] text-muted-foreground";
 
@@ -46,6 +47,7 @@ const tabs = [
     ),
   },
   { id: "work", label: "Work", content: <ProjectShowcase projects={projects} /> },
+  { id: "gallery", label: "Gallery", content: <GalleryGrid photos={gallery} /> },
   {
     id: "writing",
     label: "Writing",
