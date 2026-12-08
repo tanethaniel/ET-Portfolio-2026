@@ -24,11 +24,23 @@ export interface Project {
   /** The first image is the thumbnail. */
   images: string[];
   stats: Stat[];
-  context: string;
-  problem: string;
-  insights: string[];
+  /** Case study sections, in page order. An optional one is left off the page until it has text. */
+  overview: string;
+  /** The Brief: the problem. */
+  brief: string;
+  /** The Opportunity: one paragraph, or several points shown as a list. */
+  opportunity: string[];
+  process?: string;
   solution: string;
-  conclusion: string;
+  userJourney?: string;
+  /** Interesting questions about the project, at most three. */
+  deepDives?: [] | [DeepDive] | [DeepDive, DeepDive] | [DeepDive, DeepDive, DeepDive];
+  reflections: string;
+}
+
+export interface DeepDive {
+  question: string;
+  answer: string;
 }
 
 export interface Role {

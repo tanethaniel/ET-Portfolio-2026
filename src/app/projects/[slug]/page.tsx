@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CaseStudy } from "@/components/portfolio/case-study";
-import { PageShell } from "@/components/portfolio/page-shell";
 import { projects } from "@/content/projects";
 
 type Params = Promise<{ slug: string }>;
@@ -23,9 +22,5 @@ export default async function ProjectPage({ params }: { params: Params }) {
   const index = projects.findIndex((p) => p.slug === slug);
   if (index === -1) notFound();
   const next = projects[(index + 1) % projects.length];
-  return (
-    <PageShell>
-      <CaseStudy project={projects[index]} next={next} />
-    </PageShell>
-  );
+  return <CaseStudy project={projects[index]} next={next} />;
 }
