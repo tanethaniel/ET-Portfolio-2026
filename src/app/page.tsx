@@ -37,18 +37,7 @@ const tabs = [
     ),
   },
   { id: "work", label: "Work", content: <ProjectShowcase projects={projects} /> },
-  {
-    id: "writing",
-    label: "Writing",
-    content: (
-      <>
-        <p className="mb-4 leading-body text-muted-foreground">
-          {writing.blurb} Browse more on my <TextLink href={writing.href}>Substack</TextLink>.
-        </p>
-        <WritingList posts={writing.posts} />
-      </>
-    ),
-  },
+  { id: "writing", label: "Writing", content: <WritingList posts={writing.posts} /> },
   { id: "gallery", label: "Gallery", content: <GalleryGrid photos={gallery} /> },
 ];
 
