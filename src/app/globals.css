@@ -356,6 +356,99 @@
   display: none;
 }
 
+/* Gallery filter icons: each plays a small move while its row is hovered. */
+.filter-icon * {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 300ms var(--ease-out-soft),
+    opacity 300ms var(--ease-out-soft);
+}
+/* The pin lifts, whirls a full turn, then drops back onto its shadow with a
+   small squash; the shadow shrinks while it's up and spreads as it lands. */
+@keyframes pin-whirl {
+  0% {
+    transform: translateY(0) rotateY(0deg);
+    animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  22% {
+    transform: translateY(-3px) rotateY(0deg);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  62% {
+    transform: translateY(-3px) rotateY(360deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  80% {
+    transform: translateY(0.4px) rotateY(360deg) scale(1.08, 0.9);
+    animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  100% {
+    transform: translateY(0) rotateY(360deg);
+  }
+}
+@keyframes pin-shadow-whirl {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.45;
+  }
+  22%,
+  62% {
+    transform: scaleX(0.6);
+    opacity: 0.22;
+  }
+  80% {
+    transform: scaleX(1.15);
+    opacity: 0.5;
+  }
+}
+.filter-icon .pin-body {
+  transform-origin: center bottom;
+}
+@media (hover: hover) and (pointer: fine) {
+  .filter-row:hover .camera-lens {
+    transform: scale(0.62);
+  }
+  .filter-row:hover .camera-flash {
+    transform: translateY(-1px);
+  }
+  .filter-row:hover .pin-body {
+    animation: pin-whirl 820ms both;
+  }
+  .filter-row:hover .pin-shadow {
+    animation: pin-shadow-whirl 820ms var(--ease-out-soft) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .filter-icon * {
+    transition: none;
+  }
+  .filter-row:hover .filter-icon * {
+    transform: none;
+    animation: none;
+  }
+}
+
+/* Gallery filter pills: one line that scrolls sideways, without a scrollbar,
+   fading at an edge only while there are more pills past it. */
+.filter-scroller {
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  --fade-start: 0px;
+  --fade-end: 0px;
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+}
+.filter-scroller::-webkit-scrollbar {
+  display: none;
+}
+.filter-scroller[data-more-start] {
+  --fade-start: 2rem;
+}
+.filter-scroller[data-more-end] {
+  --fade-end: 2rem;
+}
+
 /* Gallery wall: columns drift past forever, fading out at the top and bottom
    edges. It holds still under the pointer or focus, so a photo is easy to pick. */
 .gallery-drift {
