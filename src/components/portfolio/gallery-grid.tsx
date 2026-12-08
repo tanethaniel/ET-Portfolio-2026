@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { SegmentedControl, Select } from "glisse";
 import { cn } from "@/lib/utils";
 import type { Photo, PhotoMedium } from "@/types/portfolio";
 
@@ -57,10 +58,19 @@ export function GalleryGrid({ photos }: { photos: Photo[] }) {
   const [location, setLocation] = useState<string | null>(null);
   const [medium, setMedium] = useState<PhotoMedium | null>(null);
 
-  const locations = useMemo(
-    () => [...new Set(photos.map((photo) => photo.location).filter((place): place is string => Boolean(place)))],
-    [photos],
-  );
+  // Only mediums that have photos, so no choice leads to an empty grid.
+  const mediums = MEDIUMS.filter(({ value }) => photos.some((photo) => photo.medium === value));
+  // Places, with how many photos each has in the chosen medium; places with none drop out.
+  const ofMedium = medium ? photos.filter((photo) => photo.medium === medium) : photos;
+  const places = [...new Set(photos.map((photo) => photo.location).filter((place): place is string => Boolean(place)))]
+    .map((place) => ({ place, count: ofMedium.filter((photo) => photo.location === place).length }))
+    .filter(({ count }) => count > 0);
+  const chooseMedium = (value: string) => {
+    const next = value === "all" ? null : (value as PhotoMedium);
+    setMedium(next);
+    // Drop a place that has nothing in the new medium.
+    if (location && !photos.some((photo) => photo.location === location && (!next || photo.medium === next))) setLocation(null);
+  };
   const everything = !location && !medium;
   const list = useMemo(
     () =>
@@ -101,14 +111,24 @@ export function GalleryGrid({ photos }: { photos: Photo[] }) {
 
   return (
     <>
-      <div className="mb-5 space-y-2">
-        <FilterRow label="Medium" icon={<CameraIcon />} options={MEDIUMS} value={medium} onChange={(value) => setMedium(value as PhotoMedium | null)} />
-        <FilterRow
-          label="Location"
-          icon={<PinIcon />}
-          options={locations.map((place) => ({ value: place, label: place }))}
-          value={location}
-          onChange={setLocation}
+      {/* One line: the medium as a segmented control like the section tabs, the place as a menu with counts. */}
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+        <SegmentedControl
+          aria-label="Medium"
+          size="sm"
+          items={[{ value: "all", label: "All" }, ...mediums]}
+          value={medium ?? "all"}
+          onValueChange={chooseMedium}
+        />
+        <Select
+          aria-label="Place"
+          size="sm"
+          items={[
+            { value: "", label: `All places · ${ofMedium.length}` },
+            ...places.map(({ place, count }) => ({ value: place, label: `${place} · ${count}` })),
+          ]}
+          value={location ?? ""}
+          onValueChange={(value) => setLocation(value || null)}
         />
       </div>
 
@@ -175,120 +195,6 @@ export function GalleryGrid({ photos }: { photos: Photo[] }) {
         </LightboxButton>
       </dialog>
     </>
-  );
-}
-
-/** A camera. When its row is hovered, the lens stops down and the flash lifts. */
-function CameraIcon() {
-  return (
-    <svg viewBox="0 0 18 18" className="filter-icon size-[1.2rem]" aria-hidden="true">
-      <rect className="camera-flash" x="6" y="3" width="6" height="3" rx="1" fill="currentColor" />
-      <rect x="2" y="5" width="14" height="10" rx="2.2" fill="currentColor" />
-      <circle className="camera-lens" cx="9" cy="10" r="2.9" fill="var(--background)" />
-    </svg>
-  );
-}
-
-/** A map pin. When its row is hovered, it lifts, whirls a full turn and drops back onto its shadow. */
-function PinIcon() {
-  return (
-    <svg viewBox="0 0 18 18" className="filter-icon size-[1.2rem] overflow-visible" aria-hidden="true">
-      <ellipse className="pin-shadow" cx="9" cy="16" rx="3" ry="1" fill="currentColor" opacity="0.45" />
-      <g className="pin-body">
-        <path d="M9 1.8a5.2 5.2 0 0 0-5.2 5.2c0 3.6 5.2 7.9 5.2 7.9s5.2-4.3 5.2-7.9A5.2 5.2 0 0 0 9 1.8Z" fill="currentColor" />
-        <circle cx="9" cy="7" r="1.9" fill="var(--background)" />
-      </g>
-    </svg>
-  );
-}
-
-/**
- * One filter: an icon, then its pills on a single line. However many options
- * there are, the line scrolls sideways (trackpad, touch, or the mouse wheel)
- * and fades at whichever edge has more, so it never grows taller.
- */
-function FilterRow<T extends string>({
-  label,
-  icon,
-  options,
-  value,
-  onChange,
-}: {
-  label: string;
-  icon: React.ReactNode;
-  options: { value: T; label: string }[];
-  value: T | null;
-  onChange: (value: T | null) => void;
-}) {
-  const choices: { value: T | null; label: string }[] = [{ value: null, label: "All" }, ...options];
-  const scrollerRef = useRef<HTMLDivElement>(null);
-
-  // Mark which edges have more pills past them, for the fades.
-  useEffect(() => {
-    const scroller = scrollerRef.current;
-    if (!scroller) return;
-    const update = () => {
-      const max = scroller.scrollWidth - scroller.clientWidth;
-      scroller.toggleAttribute("data-more-start", scroller.scrollLeft > 1);
-      scroller.toggleAttribute("data-more-end", scroller.scrollLeft < max - 1);
-    };
-    // A mouse wheel turns the line while it can still move that way, then
-    // hands back to the page.
-    const wheel = (event: WheelEvent) => {
-      if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
-      const max = scroller.scrollWidth - scroller.clientWidth;
-      if (max <= 0) return;
-      const next = scroller.scrollLeft + event.deltaY;
-      if ((event.deltaY < 0 && scroller.scrollLeft <= 0) || (event.deltaY > 0 && scroller.scrollLeft >= max)) return;
-      event.preventDefault();
-      scroller.scrollLeft = Math.max(0, Math.min(max, next));
-    };
-    update();
-    scroller.addEventListener("scroll", update, { passive: true });
-    scroller.addEventListener("wheel", wheel, { passive: false });
-    const observer = new ResizeObserver(update);
-    observer.observe(scroller);
-    return () => {
-      scroller.removeEventListener("scroll", update);
-      scroller.removeEventListener("wheel", wheel);
-      observer.disconnect();
-    };
-  }, []);
-
-  // Keep the chosen pill in view.
-  useEffect(() => {
-    const selected = scrollerRef.current?.querySelector<HTMLElement>('[aria-checked="true"]');
-    selected?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
-  }, [value]);
-
-  return (
-    <div role="radiogroup" aria-label={label} className="filter-row flex items-center gap-1.5">
-      <span title={label} className="mr-1.5 grid size-7 shrink-0 place-items-center text-faint">
-        {icon}
-      </span>
-      <div ref={scrollerRef} className="filter-scroller -my-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-0.5 py-1">
-        {choices.map((choice) => {
-          const selected = choice.value === value;
-          return (
-            <button
-              key={choice.label}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              onClick={() => onChange(choice.value)}
-              className={cn(
-                "shrink-0 rounded-full px-3 py-1 text-[0.78rem] whitespace-nowrap ring-1 transition-[background-color,color,box-shadow,scale] duration-200 ease-[var(--ease-out-soft)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring active:scale-[0.96]",
-                selected
-                  ? "bg-foreground text-background ring-foreground"
-                  : "bg-card/70 text-muted-foreground ring-border hover:text-foreground",
-              )}
-            >
-              {choice.label}
-            </button>
-          );
-        })}
-      </div>
-    </div>
   );
 }
 
