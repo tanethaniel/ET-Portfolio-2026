@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { profile } from "@/content/site";
-import { SiteFooter } from "./site-footer";
 
 /** Single column for inner pages, above the dot grid. */
 export function PageShell({ children }: { children: React.ReactNode }) {
@@ -16,8 +15,7 @@ export function PageShell({ children }: { children: React.ReactNode }) {
             {profile.name}
           </Link>
         </header>
-        <main id="main">{children}</main>
-        <SiteFooter />
+        <main id="main" className="pb-24">{children}</main>
       </div>
     </div>
   );

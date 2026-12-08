@@ -6,7 +6,6 @@ import { LayoutToggle } from "@/components/portfolio/layout-toggle";
 import { PhotoStrip } from "@/components/portfolio/photo-strip";
 import { ProjectShowcase } from "@/components/portfolio/project-showcase";
 import { Section } from "@/components/portfolio/section";
-import { SiteFooter } from "@/components/portfolio/site-footer";
 import { TextLink } from "@/components/portfolio/text-link";
 import { TravelGlobe } from "@/components/portfolio/travel-globe";
 import { WritingList } from "@/components/portfolio/writing-list";
@@ -66,11 +65,10 @@ export default function Home() {
           </aside>
           <main
             id="main"
-            className="reveal pt-12 split:pt-0 split:pb-16"
+            className="reveal pt-12 pb-24 split:pt-0 split:pb-16"
             style={{ "--reveal-delay": "150ms" } as React.CSSProperties}
           >
             <HomeTabs tabs={tabs} />
-            <SiteFooter className="split:hidden" />
           </main>
         </div>
       </div>

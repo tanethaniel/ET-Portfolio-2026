@@ -26,9 +26,6 @@ export function IntroPanel() {
       <div className="mt-10 split:mt-auto split:pt-10">
         <ContactList />
       </div>
-
-      {/* In split view the footer line sits here, under the links; stacked, it stays at the page's end. */}
-      <p className="mt-6 hidden text-[0.82rem] text-faint split:block">© 2026 {profile.name}. Built with intention.</p>
     </div>
   );
 }
