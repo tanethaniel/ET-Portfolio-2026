@@ -60,9 +60,6 @@ export const principles = [
 const substack = "https://etsworld.substack.com/";
 
 export const writing = {
-  blurb:
-    "Peek into my thought process as I document and comment on Product, AI, Startups, Humans, and more.",
-  href: substack,
   posts: [
     {
       title: "Hello World",
