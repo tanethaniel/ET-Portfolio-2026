@@ -49,7 +49,7 @@ export default async function PostPage({ params }: { params: Params }) {
         </header>
 
         <div
-          className="reveal mt-10 space-y-5 text-[1.02rem] leading-[1.75] text-muted-foreground"
+          className="reveal mt-10 space-y-5 text-[1.02rem] leading-body text-muted-foreground"
           style={{ "--reveal-delay": "120ms" } as React.CSSProperties}
         >
           {post.body.map((paragraph) => (

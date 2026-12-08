@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans } from "next/font/google";
+import { Caveat, DM_Sans } from "next/font/google";
 import { BinaryFieldBackground } from "@/components/portfolio/binary-field-background";
 import { LayoutMorphOverlay } from "@/components/portfolio/layout-morph-overlay";
 import { profile } from "@/content/site";
 import "./globals.css";
 
 const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"] });
+/** Handwriting for the "Off the clock" polaroid captions. */
+const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: `${profile.name} — ${profile.title}`, template: `%s — ${profile.name}` },
@@ -30,7 +32,7 @@ const layoutScript = `try{if(localStorage.getItem("layout")==="stacked")document
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-theme="light" className={`${dmSans.variable} antialiased`} suppressHydrationWarning>
+    <html lang="en" data-theme="light" className={`${dmSans.variable} ${caveat.variable} antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: layoutScript }} />
       </head>
