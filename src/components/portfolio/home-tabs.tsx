@@ -44,7 +44,7 @@ export function HomeTabs({ tabs }: { tabs: Tab[] }) {
 
   return (
     <div>
-      <div className="sticky top-0 z-20 -mx-6 bg-gradient-to-b from-background via-background/85 to-transparent px-6 pt-3 pb-5 split:mx-0 split:bg-[linear-gradient(to_bottom,var(--background)_72%,transparent)] split:px-0 split:pt-[3.85rem]">
+      <div className="sticky top-0 z-20 -mx-6 bg-[linear-gradient(to_bottom,var(--background)_15%,transparent_55%)] px-6 pt-3 pb-5 split:mx-0 split:bg-[linear-gradient(to_bottom,var(--background)_50%,transparent_85%)] split:px-0 split:pt-[3.85rem]">
         <SegmentedControl
           aria-label="Sections"
           items={tabs.map((tab) => ({ value: tab.id, label: tab.label }))}
