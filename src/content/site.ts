@@ -5,7 +5,6 @@ export const profile = {
   title: "Product Builder & Storyteller",
   description:
     "Ethaniel Tan is a product builder and storyteller designing AI-powered products that help people work smarter and live better.",
-  email: "contact.ethanieltan@gmail.com",
   dreamingAbout: [
     "Entrepreneurship",
     "Product Management",
@@ -142,10 +141,10 @@ export const gallery: Photo[] = [
 
 export const socials: SocialLink[] = [
   { label: "LinkedIn", href: "https://linkedin.com/in/ethanieltan", icon: "linkedin" },
+  { label: "Email", href: "mailto:contact.ethanieltan@gmail.com", icon: "mail" },
   { label: "X", href: "https://x.com/ethanielet", icon: "x" },
   { label: "YouTube", href: "https://www.youtube.com/@etan7906", icon: "youtube" },
   { label: "Substack", href: substack, icon: "substack" },
-  { label: "Email", href: "mailto:contact.ethanieltan@gmail.com", icon: "mail" },
   {
     label: "Resume",
     href: "https://docs.google.com/document/d/1plIloRmKvyFXcPlqlg5_pi9uVG2aNy7VX74qQS5AdyI/edit?usp=sharing",
