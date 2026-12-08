@@ -27,7 +27,7 @@ export function ProjectCards({ projects }: { projects: Project[] }) {
                 <span className="text-primary">{project.type}</span> · <span className="tabular-nums">{project.date}</span>
               </span>
             </div>
-            <p className="mt-1.5 px-1 leading-relaxed text-muted-foreground">{project.description}</p>
+            <p className="mt-1.5 px-1 leading-body text-muted-foreground">{project.description}</p>
           </Link>
         </li>
       ))}

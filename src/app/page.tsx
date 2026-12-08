@@ -23,7 +23,7 @@ const tabs = [
         <p className="mb-6 text-[1.1rem] font-medium tracking-tight text-foreground split:mt-[2.2rem]">
           Currently building <TextLink href={profile.building.url}>@{profile.building.company}</TextLink>
         </p>
-        <IntroParagraphs className="space-y-4 leading-[1.75] text-muted-foreground" />
+        <IntroParagraphs className="space-y-4 leading-body text-muted-foreground" />
         <Section id="principles" title="Principles" className="pt-12">
           <ChipList items={principles} label="Principles" />
         </Section>
@@ -42,7 +42,7 @@ const tabs = [
     label: "Writing",
     content: (
       <>
-        <p className="mb-4 leading-[1.75] text-muted-foreground">
+        <p className="mb-4 leading-body text-muted-foreground">
           {writing.blurb} Browse more on my <TextLink href={writing.href}>Substack</TextLink>.
         </p>
         <WritingList posts={writing.posts} />
