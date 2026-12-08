@@ -18,6 +18,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --font-hand: var(--font-caveat), "Bradley Hand", cursive;
   /* Line height for every block of body text, so prose reads with one rhythm. */
   --leading-body: 1.75;
   --color-faint: var(--faint);

@@ -19,7 +19,7 @@ export function PhotoStrip({ photos }: { photos: Photo[] }) {
             <div className="relative aspect-square overflow-hidden rounded-[2px] bg-secondary">
               <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 640px) 150px, 176px" className="object-cover" />
             </div>
-            <figcaption className="truncate py-1.5 text-center text-[0.72rem] text-muted-foreground">
+            <figcaption className="truncate py-1 text-center font-hand text-base text-muted-foreground">
               {photo.caption}
             </figcaption>
           </figure>
