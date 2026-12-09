@@ -57,7 +57,12 @@ export const cities: City[] = [
       { src: "/images/places/mexico-city-sun-stone.webp", alt: "The carved Aztec Sun Stone, lit from above in a dark museum hall", caption: "Sun Stone", width: 1000, height: 1000 },
       { src: "/images/places/mexico-city-tacos.webp", alt: "Tacos with guacamole and chicharrón on patterned plates, with a beer", caption: "Taco night", width: 1000, height: 1000 },
     ] },
-  { id: "tokyo", name: "Tokyo", country: "Japan", lat: 35.77, lon: 140.39, photos: [] },
+  { id: "tokyo", name: "Tokyo", country: "Japan", lat: 35.77, lon: 140.39, photos: [
+      { src: "/images/places/tokyo-senso-ji.webp", alt: "Sensō-ji's five-storey pagoda and the eaves of its gate, red against a pink and violet dusk sky", caption: "Sensō-ji at dusk", width: 1000, height: 1000 },
+      { src: "/images/places/tokyo-skytree.webp", alt: "The Skytree rising between buildings at the end of a street, framed by the Kappabashi street signs and karaoke lights", caption: "Skytree from Kappabashi", width: 1000, height: 1000 },
+      { src: "/images/places/tokyo-kamakura-buddha.webp", alt: "The bronze Great Buddha of Kamakura seated under a blue sky, an incense burner in front", caption: "Kamakura's Great Buddha", width: 1000, height: 1000 },
+      { src: "/images/places/tokyo-shibuya-yokocho.webp", alt: "The lit entrance of Shibuya Yokochō at night, a row of red lanterns under its big sign and colourful stall banners", caption: "Shibuya Yokochō", width: 1000, height: 1000 },
+    ] },
   { id: "osaka", name: "Osaka", country: "Japan", lat: 34.43, lon: 135.23, photos: [] },
   { id: "seoul", name: "Seoul", country: "South Korea", lat: 37.46, lon: 126.44, photos: [] },
   { id: "taipei", name: "Taipei", country: "Taiwan", lat: 25.08, lon: 121.23, photos: [] },
