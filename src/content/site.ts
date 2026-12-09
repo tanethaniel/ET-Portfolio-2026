@@ -76,25 +76,6 @@ export const writing = {
         "When I'm not building, you'll find me scouring for the newest speakeasy and resto, planning my next trip, or spending time with loved ones.",
       ],
     },
-    {
-      title: "The Product Sense Framework I Use Every Day",
-      excerpt:
-        "How to develop intuition for what users actually need — not what they say they want. A practical guide to building product sense.",
-      category: "Product",
-      date: "Nov 2024",
-      href: substack,
-    },
-    {
-      title: "Why AI Tools Won't Replace PMs (But Will Change Everything)",
-      excerpt:
-        "The real impact of AI on product management isn't automation — it's augmentation. Here's how I'm adapting my workflow.",
-      category: "AI",
-      date: "Oct 2024",
-      href: substack,
-    },
-    { title: "Tear-Down: How Notion Wins Enterprise Without Trying", category: "Strategy", date: "Sep 2024", href: substack },
-    { title: "What Winning a Case Competition Taught Me About Product", category: "Learning", date: "Aug 2024", href: substack },
-    { title: "Building for Scale: Lessons from My First 10K Users", category: "Growth", date: "Jul 2024", href: substack },
   ] satisfies Post[],
 };
 
