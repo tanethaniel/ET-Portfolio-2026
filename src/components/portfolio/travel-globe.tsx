@@ -7,7 +7,7 @@ import type { MultiLineString } from "geojson";
 import { ImageIcon, Minus, Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { cities, routes, visitedCountries, type City } from "@/content/travel";
-import { DOT_STEP, DotKind, dotGrid } from "./globe-dots";
+import { DOT_STEP, dotGrid, dotIndexer, type GlobeLand } from "./globe-dots";
 
 const byId = new Map(cities.map((city) => [city.id, city]));
 const routeLines: MultiLineString = {
@@ -20,6 +20,16 @@ const routeLines: MultiLineString = {
 };
 
 const SPIN = 0.006; // degrees per millisecond: a turn a minute
+/**
+ * Milliseconds for the spin to ease toward its speed; it gets there in about
+ * three times this. Stopping answers the user (a hover, a click), so it is
+ * quick; starting again is the globe going back to idle, so it is gentler.
+ */
+const SPIN_START = 250;
+const SPIN_STOP = 80;
+
+/** Moves `from` toward `to` over `dt` ms with time constant `tau`, the same at any frame rate. */
+const approach = (from: number, to: number, dt: number, tau: number) => from + (to - from) * (1 - Math.exp(-dt / tau));
 const TILT = -18; // looks slightly down on the north, where most cities are
 const OPEN_DELAY = 140; // hover intent before a card opens
 const CLOSE_DELAY = 220; // grace to move from a pin onto its card
@@ -29,24 +39,33 @@ const CARD_HALF = 184; // half the card's width plus a margin, to keep it inside
 /** Dots are drawn in this many groups by distance from the rim, so each group is one fill. */
 const RIM_BANDS = 6;
 
-/** How each kind of dot is drawn: its colour, opacity, and size against a land dot. */
-const DOT_STYLES: Record<string, { color: "primary" | string; alpha: number; size: number }> = {
-  [DotKind.ocean]: { color: "hsl(36 20% 60%)", alpha: 0.24, size: 0.8 },
-  [DotKind.land]: { color: "hsl(34 14% 62%)", alpha: 1, size: 1 },
-  [DotKind.visited]: { color: "primary", alpha: 1, size: 1 },
-  [DotKind.border]: { color: "primary", alpha: 1, size: 0.55 },
+/**
+ * How each kind of dot is drawn: its colour, opacity, and size against a land
+ * dot, at rest and when its country is selected. Border dots sit back at rest
+ * so a selected country's outline can come forward.
+ */
+const DOT_STYLES = {
+  ocean: { color: "hsl(36 20% 60%)", alpha: 0.24, size: 0.8, raised: { alpha: 0.24, size: 0.8 } },
+  land: { color: "hsl(34 14% 62%)", alpha: 1, size: 1, raised: { alpha: 1, size: 1.2 } },
+  visited: { color: "primary", alpha: 1, size: 1, raised: { alpha: 1, size: 1.2 } },
+  border: { color: "primary", alpha: 0.6, size: 0.55, raised: { alpha: 1, size: 0.7 } },
 };
+type DotKind = keyof typeof DOT_STYLES;
+/** How far a selected country's dots rise off the globe, as a share of its radius. */
+const LIFT = 0.035;
 
 type Placement = "above" | "below";
 
 /**
  * A globe of dots that turns slowly on its own: visited countries in sage, a
- * row of small sage dots along each border, flown routes as faint arcs. Drag to spin it. Zoom in with
+ * row of small sage dots along each border, flown routes as faint arcs. Click a
+ * country to raise it and bring its outline forward; click it again, the
+ * ocean, or press Escape to set it down. Drag to spin it. Zoom in with
  * the buttons, a pinch, or ctrl/⌘ and scroll: the globe grows past its frame,
  * like flying closer, toward the point under the pointer, so close clusters
  * of pins spread apart. Hovering a pin opens a card with that city's photos.
  */
-export function TravelGlobe({ dots }: { dots: string }) {
+export function TravelGlobe({ land }: { land: GlobeLand }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pinRefs = useRef(new Map<string, HTMLButtonElement>());
@@ -79,6 +98,13 @@ export function TravelGlobe({ dots }: { dots: string }) {
     zoomTarget: MIN_ZOOM,
     /** Set by the frame loop: zoom to z keeping the place under (x, y) in the same spot. */
     zoomAt: null as null | ((x: number, y: number, z: number) => void),
+    /** Set by the frame loop: the country under (x, y), or -1 for ocean or space. */
+    countryAt: null as null | ((x: number, y: number) => number),
+    /** The clicked country, or -1. */
+    selected: -1,
+    /** The country drawn raised, and how far, from 0 to 1. It settles before another rises. */
+    lifted: -1,
+    lift: 0,
   });
   const timers = useRef<{ open?: number; close?: number }>({});
 
@@ -153,6 +179,11 @@ export function TravelGlobe({ dots }: { dots: string }) {
         case "0":
           zoomTo(MIN_ZOOM);
           break;
+        case "Escape":
+          if (s.selected < 0) return;
+          s.selected = -1;
+          s.hovering = false;
+          break;
         case "ArrowLeft":
         case "ArrowRight": {
           const dir = event.key === "ArrowRight" ? 1 : -1;
@@ -212,11 +243,23 @@ export function TravelGlobe({ dots }: { dots: string }) {
     const primary = css.getPropertyValue("--primary").trim() || "hsl(150 25% 40%)";
 
     const front = geoOrthographic().precision(0.6);
-    // Each dot's position, kind and unit vector, so the far side is skipped before projecting.
-    const grid = dotGrid().map(([lon, lat], i) => {
+    // Each dot's position, country and unit vector, so the far side is skipped before projecting.
+    const points = dotGrid();
+    const country = new Int16Array(points.length);
+    const neighbour = new Int16Array(points.length);
+    for (let r = 0, at = 0; r < land.runs.length; r += 3) {
+      country.fill(land.runs[r], at, at + land.runs[r + 2]);
+      neighbour.fill(land.runs[r + 1], at, at + land.runs[r + 2]);
+      at += land.runs[r + 2];
+    }
+    const visited = new Set(land.visited);
+    const grid = points.map(([lon, lat], i) => {
       const [l, p] = [(lon * Math.PI) / 180, (lat * Math.PI) / 180];
-      return { lon, lat, kind: dots[i], x: Math.cos(p) * Math.cos(l), y: Math.cos(p) * Math.sin(l), z: Math.sin(p) };
+      const kind: DotKind =
+        country[i] < 0 ? "ocean" : neighbour[i] >= 0 ? "border" : visited.has(country[i]) ? "visited" : "land";
+      return { lon, lat, kind, country: country[i], neighbour: neighbour[i], x: Math.cos(p) * Math.cos(l), y: Math.cos(p) * Math.sin(l), z: Math.sin(p) };
     });
+    const dotAt = dotIndexer();
 
     let dpr = 1;
     const resize = () => {
@@ -253,6 +296,14 @@ export function TravelGlobe({ dots }: { dots: string }) {
       }
     };
 
+    s.countryAt = (px, py) => {
+      place(front);
+      front.rotate([s.lambda, s.phi]);
+      const spot = front.invert?.([px, py]);
+      if (!spot || !Number.isFinite(spot[0]) || geoDistance(spot, [-s.lambda, -s.phi]) > Math.PI / 2) return -1;
+      return country[dotAt(spot[0], spot[1])];
+    };
+
     function draw() {
       const size = s.size;
       if (!size || !ctx) return;
@@ -267,30 +318,42 @@ export function TravelGlobe({ dots }: { dots: string }) {
       const R = (size / 2 - 2) * s.zoom;
       const dotRadius = ((DOT_STEP * Math.PI) / 180) * R * 0.3;
 
-      // Dots facing us, grouped by kind and by distance from the rim. Toward the
-      // rim they shrink and fade, which is what makes the globe read as round.
+      // Dots facing us, grouped by kind, by whether they're raised, and by
+      // distance from the rim. Toward the rim they shrink and fade, which is
+      // what makes the globe read as round.
       const [cl, cp] = [(-s.lambda * Math.PI) / 180, (-s.phi * Math.PI) / 180];
       const [ux, uy, uz] = [Math.cos(cp) * Math.cos(cl), Math.cos(cp) * Math.sin(cl), Math.sin(cp)];
-      const groups = new Map<string, Path2D[]>();
+      const [cx, cy] = [width / 2, height / 2];
+      const { lifted, lift } = s;
+      const groups = new Map<string, { kind: DotKind; raised: boolean; paths: Path2D[] }>();
       for (const dot of grid) {
         const facing = dot.x * ux + dot.y * uy + dot.z * uz;
         if (facing <= 0) continue;
-        const [x, y] = front([dot.lon, dot.lat]) ?? [-1, -1];
+        let [x, y] = front([dot.lon, dot.lat]) ?? [-1, -1];
         if (x < -dotRadius || y < -dotRadius || x > width + dotRadius || y > height + dotRadius) continue;
+        // A raised country lifts straight off the surface, which on screen is
+        // straight out from the globe's centre.
+        const raised = lift > 0 && (dot.country === lifted || (dot.kind === "border" && dot.neighbour === lifted));
+        if (raised && dot.country === lifted) [x, y] = [cx + (x - cx) * (1 + LIFT * lift), cy + (y - cy) * (1 + LIFT * lift)];
         const band = Math.min(RIM_BANDS - 1, Math.floor(facing * RIM_BANDS));
         const near = (band + 0.5) / RIM_BANDS;
-        const radius = dotRadius * DOT_STYLES[dot.kind].size * (0.55 + 0.45 * near);
-        let paths = groups.get(dot.kind);
-        if (!paths) groups.set(dot.kind, (paths = Array.from({ length: RIM_BANDS }, () => new Path2D())));
-        paths[band].moveTo(x + radius, y);
-        paths[band].arc(x, y, radius, 0, Math.PI * 2);
+        const style = DOT_STYLES[dot.kind];
+        const size = raised ? style.size + (style.raised.size - style.size) * lift : style.size;
+        const radius = dotRadius * size * (0.55 + 0.45 * near);
+        const key = `${dot.kind}${raised ? "+" : ""}`;
+        let group = groups.get(key);
+        if (!group) groups.set(key, (group = { kind: dot.kind, raised, paths: Array.from({ length: RIM_BANDS }, () => new Path2D()) }));
+        group.paths[band].moveTo(x + radius, y);
+        group.paths[band].arc(x, y, radius, 0, Math.PI * 2);
       }
-      for (const [kind, paths] of groups) {
+      // Raised dots draw last, over the dots they rise above.
+      for (const { kind, raised, paths } of [...groups.values()].sort((a, b) => Number(a.raised) - Number(b.raised))) {
         const style = DOT_STYLES[kind];
+        const alpha = raised ? style.alpha + (style.raised.alpha - style.alpha) * lift : style.alpha;
         ctx.fillStyle = style.color === "primary" ? primary : style.color;
         paths.forEach((path, band) => {
           const near = (band + 0.5) / RIM_BANDS;
-          ctx.globalAlpha = style.alpha * (kind === DotKind.ocean ? near : 0.35 + 0.65 * near);
+          ctx.globalAlpha = alpha * (kind === "ocean" ? near : 0.35 + 0.65 * near);
           ctx.fill(path);
         });
       }
@@ -341,7 +404,7 @@ export function TravelGlobe({ dots }: { dots: string }) {
     let frame = 0;
     let last = performance.now();
     let running = false;
-    let drawn = { lambda: NaN, phi: NaN, zoom: NaN, width: NaN, height: NaN };
+    let drawn = { lambda: NaN, phi: NaN, zoom: NaN, width: NaN, height: NaN, lifted: NaN, lift: NaN };
     const tick = (now: number) => {
       const dt = Math.min(now - last, 64);
       last = now;
@@ -360,20 +423,33 @@ export function TravelGlobe({ dots }: { dots: string }) {
       } else if (!s.dragging) {
         // Ease the spin back in after a pause; stop while someone is looking,
         // and while zoomed in, where it reads as a map rather than a globe.
-        const still = s.reduced || s.hovering || s.focused || s.openId || s.zoomTarget > MIN_ZOOM;
+        const still = s.reduced || s.hovering || s.focused || s.openId || s.selected >= 0 || s.zoomTarget > MIN_ZOOM;
         const target = still ? 0 : SPIN / s.zoom;
-        s.speed += (target - s.speed) * Math.min(1, dt / 600);
+        s.speed = approach(s.speed, target, dt, Math.abs(target) < Math.abs(s.speed) ? SPIN_STOP : SPIN_START);
         if (Math.abs(target - s.speed) < 0.00005) s.speed = target;
         s.lambda += (s.speed + s.velocity) * dt;
         s.velocity *= Math.pow(0.94, dt / 16);
         if (Math.abs(s.velocity) < 0.0005) s.velocity = 0;
       }
-      s.zoom += (s.zoomTarget - s.zoom) * Math.min(1, dt / 110);
+      s.zoom = approach(s.zoom, s.zoomTarget, dt, 110);
       if (Math.abs(s.zoomTarget - s.zoom) < 0.001) s.zoom = s.zoomTarget;
+      // The raised country settles down before the next one rises.
+      const liftTarget = s.selected >= 0 && s.lifted === s.selected ? 1 : 0;
+      s.lift = s.reduced ? liftTarget : approach(s.lift, liftTarget, dt, 90);
+      if (Math.abs(liftTarget - s.lift) < 0.01) s.lift = liftTarget;
+      if (s.lift === 0) s.lifted = s.selected;
       // A still globe (paused for a card, hover or reduced motion) needs no redraw.
-      if (s.lambda !== drawn.lambda || s.phi !== drawn.phi || s.zoom !== drawn.zoom || s.width !== drawn.width || s.height !== drawn.height) {
+      if (
+        s.lambda !== drawn.lambda ||
+        s.phi !== drawn.phi ||
+        s.zoom !== drawn.zoom ||
+        s.width !== drawn.width ||
+        s.height !== drawn.height ||
+        s.lifted !== drawn.lifted ||
+        s.lift !== drawn.lift
+      ) {
         draw();
-        drawn = { lambda: s.lambda, phi: s.phi, zoom: s.zoom, width: s.width, height: s.height };
+        drawn = { lambda: s.lambda, phi: s.phi, zoom: s.zoom, width: s.width, height: s.height, lifted: s.lifted, lift: s.lift };
       }
       frame = requestAnimationFrame(tick);
     };
@@ -401,7 +477,7 @@ export function TravelGlobe({ dots }: { dots: string }) {
       sized.disconnect();
       motion.removeEventListener("change", onMotion);
     };
-  }, [dots]);
+  }, [land]);
 
   // Drag to spin, with a little momentum on release; pinch with two fingers to zoom.
   useEffect(() => {
@@ -411,6 +487,9 @@ export function TravelGlobe({ dots }: { dots: string }) {
     let lastX = 0;
     let lastY = 0;
     let lastT = 0;
+    // Where a press began, so a press that barely moves counts as a click.
+    let pressX = 0;
+    let pressY = 0;
     const pointers = new Map<number, { x: number; y: number }>();
     let pinch: { distance: number; zoom: number } | null = null;
     const spread = () => {
@@ -430,8 +509,8 @@ export function TravelGlobe({ dots }: { dots: string }) {
         return;
       }
       s.dragging = true;
-      lastX = event.clientX;
-      lastY = event.clientY;
+      lastX = pressX = event.clientX;
+      lastY = pressY = event.clientY;
       lastT = event.timeStamp;
       wrap.dataset.dragging = "true";
     };
@@ -467,6 +546,16 @@ export function TravelGlobe({ dots }: { dots: string }) {
       s.dragging = false;
       delete wrap.dataset.dragging;
       if (event.timeStamp - lastT > 80) s.velocity = 0;
+      if (event.type === "pointerup" && Math.hypot(event.clientX - pressX, event.clientY - pressY) < 4) {
+        const box = wrap.getBoundingClientRect();
+        const hit = s.countryAt?.(event.clientX - box.left, event.clientY - box.top) ?? -1;
+        s.selected = hit === s.selected ? -1 : hit;
+        // A raised country stays under the finger: the spin stops at once.
+        if (s.selected >= 0) s.speed = 0;
+        s.velocity = 0;
+        // Setting a country down hands the globe back to its spin, even under the pointer.
+        if (s.selected < 0) s.hovering = false;
+      }
     };
     // A trackpad pinch arrives as a wheel event with ctrlKey; so does ctrl/⌘ + scroll.
     // A plain scroll is left alone, so the page still scrolls past the globe.
@@ -482,6 +571,10 @@ export function TravelGlobe({ dots }: { dots: string }) {
     const leave = (event: PointerEvent) => {
       if (event.pointerType === "mouse") s.hovering = false;
     };
+    // A press anywhere outside the globe and its cards sets a raised country down.
+    const outside = (event: PointerEvent) => {
+      if (!wrap.parentElement?.contains(event.target as Node)) s.selected = -1;
+    };
 
     wrap.addEventListener("pointerdown", down);
     wrap.addEventListener("pointermove", move);
@@ -490,7 +583,9 @@ export function TravelGlobe({ dots }: { dots: string }) {
     wrap.addEventListener("pointerenter", enter);
     wrap.addEventListener("pointerleave", leave);
     wrap.addEventListener("wheel", wheel, { passive: false });
+    document.addEventListener("pointerdown", outside);
     return () => {
+      document.removeEventListener("pointerdown", outside);
       wrap.removeEventListener("wheel", wheel);
       wrap.removeEventListener("pointerdown", down);
       wrap.removeEventListener("pointermove", move);
@@ -510,13 +605,14 @@ export function TravelGlobe({ dots }: { dots: string }) {
         <div
           ref={wrapRef}
           data-expanded={zoomLevel > MIN_ZOOM ? "" : undefined}
-          onFocus={() => (state.current.focused = true)}
+          // Only keyboard focus (on the globe or a pin) holds the spin; a click also focuses the globe.
+          onFocus={(event) => (state.current.focused = event.target.matches(":focus-visible"))}
           onBlur={() => (state.current.focused = false)}
           onKeyDown={onKeyDown}
           tabIndex={0}
           role="group"
-          aria-label="Travel globe. Plus and minus zoom, 0 resets, arrow keys turn it."
-          aria-keyshortcuts="+ - 0 ArrowLeft ArrowRight ArrowUp ArrowDown"
+          aria-label="Travel globe. Plus and minus zoom, 0 resets, arrow keys turn it, Escape sets a raised country down."
+          aria-keyshortcuts="+ - 0 ArrowLeft ArrowRight ArrowUp ArrowDown Escape"
           className="travel-globe relative mx-auto h-[min(30rem,100cqw)] w-[min(30rem,100cqw)] touch-pan-y transition-[width] duration-500 ease-[var(--ease-out-soft)] data-[expanded]:w-full motion-reduce:transition-none select-none rounded-[1.75rem] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
           <div ref={shadowRef} aria-hidden="true" className="absolute inset-x-[14%] -bottom-3 h-8 rounded-[50%] bg-[rgb(70_52_25/0.16)] blur-xl" />
