@@ -757,10 +757,10 @@ function CityCard({
         <ul className={cn("mt-3 grid gap-2 px-0.5 pb-1", city.photos.length >= 4 ? "grid-cols-4" : city.photos.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
           {city.photos.map((photo, i) => (
             <li key={photo.src} className="travel-card-item" style={{ "--i": 1 + i } as React.CSSProperties}>
-              {/* A small polaroid, tilted a little, that straightens up on hover. */}
+              {/* A small polaroid, tilted a little. */}
               <figure
                 className={cn(
-                  "rounded-[3px] bg-white p-1 pb-0 shadow-[0_1px_2px_rgb(0_0_0/0.08),0_6px_14px_-8px_rgb(0_0_0/0.3)] ring-1 ring-border/60 transition-[rotate,scale] duration-300 ease-[var(--ease-out-soft)] hover:rotate-0 hover:scale-[1.06]",
+                  "rounded-[3px] bg-white p-1 pb-0 shadow-[0_1px_2px_rgb(0_0_0/0.08),0_6px_14px_-8px_rgb(0_0_0/0.3)] ring-1 ring-border/60",
                   POLAROID_TILTS[i % POLAROID_TILTS.length],
                 )}
               >
