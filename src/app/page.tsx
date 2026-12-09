@@ -7,6 +7,7 @@ import { PhotoStrip } from "@/components/portfolio/photo-strip";
 import { ProjectShowcase } from "@/components/portfolio/project-showcase";
 import { Section } from "@/components/portfolio/section";
 import { TextLink } from "@/components/portfolio/text-link";
+import { globeLand } from "@/components/portfolio/globe-land";
 import { TravelGlobe } from "@/components/portfolio/travel-globe";
 import { WritingList } from "@/components/portfolio/writing-list";
 import { projects } from "@/content/projects";
@@ -29,7 +30,7 @@ const tabs = [
         <Section id="off-the-clock" title="Off the clock" className="pt-12">
           <PhotoStrip photos={photos} />
           <div className="mt-10">
-            <TravelGlobe />
+            <TravelGlobe dots={globeLand()} />
           </div>
         </Section>
       </>

@@ -2,23 +2,13 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { geoDistance, geoGraticule10, geoOrthographic, geoPath, type GeoProjection } from "d3-geo";
-import { merge, mesh } from "topojson-client";
+import { geoDistance, geoOrthographic, geoPath, type GeoProjection } from "d3-geo";
 import type { MultiLineString } from "geojson";
-import type { GeometryCollection, Topology } from "topojson-specification";
-import world from "world-atlas/countries-110m.json";
 import { ImageIcon, Minus, Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { cities, routes, visitedCountries, type City } from "@/content/travel";
+import { DOT_STEP, DotKind, dotGrid } from "./globe-dots";
 
-// Shapes, built once: visited land, the rest of the land, country borders, flown routes.
-const topology = world as unknown as Topology<{ countries: GeometryCollection }>;
-const visitedIds = new Set(visitedCountries);
-const allCountries = topology.objects.countries.geometries;
-const visitedLand = merge(topology, allCountries.filter((c) => visitedIds.has(String(c.id))) as never);
-const otherLand = merge(topology, allCountries.filter((c) => !visitedIds.has(String(c.id))) as never);
-const borders = mesh(topology, topology.objects.countries, (a, b) => a !== b);
-const graticule = geoGraticule10();
 const byId = new Map(cities.map((city) => [city.id, city]));
 const routeLines: MultiLineString = {
   type: "MultiLineString",
@@ -36,17 +26,27 @@ const CLOSE_DELAY = 220; // grace to move from a pin onto its card
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 8;
 const CARD_HALF = 184; // half the card's width plus a margin, to keep it inside
+/** Dots are drawn in this many groups by distance from the rim, so each group is one fill. */
+const RIM_BANDS = 6;
+
+/** How each kind of dot is drawn: its colour, opacity, and size against a land dot. */
+const DOT_STYLES: Record<string, { color: "primary" | string; alpha: number; size: number }> = {
+  [DotKind.ocean]: { color: "hsl(36 20% 60%)", alpha: 0.24, size: 0.8 },
+  [DotKind.land]: { color: "hsl(34 14% 62%)", alpha: 1, size: 1 },
+  [DotKind.visited]: { color: "primary", alpha: 1, size: 1 },
+  [DotKind.border]: { color: "primary", alpha: 1, size: 0.55 },
+};
 
 type Placement = "above" | "below";
 
 /**
- * A globe that turns slowly on its own: visited countries shaded, flown routes
- * as faint arcs, the far side showing through. Drag to spin it. Zoom in with
+ * A globe of dots that turns slowly on its own: visited countries in sage, a
+ * row of small sage dots along each border, flown routes as faint arcs. Drag to spin it. Zoom in with
  * the buttons, a pinch, or ctrl/⌘ and scroll: the globe grows past its frame,
  * like flying closer, toward the point under the pointer, so close clusters
  * of pins spread apart. Hovering a pin opens a card with that city's photos.
  */
-export function TravelGlobe() {
+export function TravelGlobe({ dots }: { dots: string }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pinRefs = useRef(new Map<string, HTMLButtonElement>());
@@ -210,11 +210,13 @@ export function TravelGlobe() {
 
     const css = getComputedStyle(wrap);
     const primary = css.getPropertyValue("--primary").trim() || "hsl(150 25% 40%)";
-    const paper = css.getPropertyValue("--background").trim() || "hsl(45 20% 97%)";
 
     const front = geoOrthographic().precision(0.6);
-    // The far side, seen through the globe: the antipode faces us, mirrored.
-    const back = geoOrthographic().precision(0.6).reflectX(true);
+    // Each dot's position, kind and unit vector, so the far side is skipped before projecting.
+    const grid = dotGrid().map(([lon, lat], i) => {
+      const [l, p] = [(lon * Math.PI) / 180, (lat * Math.PI) / 180];
+      return { lon, lat, kind: dots[i], x: Math.cos(p) * Math.cos(l), y: Math.cos(p) * Math.sin(l), z: Math.sin(p) };
+    });
 
     let dpr = 1;
     const resize = () => {
@@ -255,71 +257,43 @@ export function TravelGlobe() {
       const size = s.size;
       if (!size || !ctx) return;
       const { width, height } = s;
-      const r = size / 2 - 2;
-      const cx = width / 2;
-      const cy = height / 2;
       place(front);
-      place(back);
       front.rotate([s.lambda, s.phi]);
-      back.rotate([s.lambda + 180, -s.phi]);
       const frontPath = geoPath(front, ctx);
-      const backPath = geoPath(back, ctx);
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
       // Zoomed in, the globe grows past the frame, as if flying closer.
-      const R = r * s.zoom;
+      const R = (size / 2 - 2) * s.zoom;
+      const dotRadius = ((DOT_STEP * Math.PI) / 180) * R * 0.3;
 
-      // Ocean: lit from the upper left.
-      const ocean = ctx.createRadialGradient(cx - R * 0.4, cy - R * 0.45, R * 0.1, cx, cy, R);
-      ocean.addColorStop(0, "hsl(42 30% 98%)");
-      ocean.addColorStop(1, "hsl(38 20% 90%)");
-      ctx.beginPath();
-      frontPath({ type: "Sphere" });
-      ctx.fillStyle = ocean;
-      ctx.fill();
-
-      // Far side, faint, only while the whole globe is in view.
-      ctx.globalAlpha = s.zoom < 1.05 ? 0.06 : 0;
-      ctx.fillStyle = "hsl(30 20% 35%)";
-      ctx.beginPath();
-      backPath(otherLand);
-      backPath(visitedLand);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-
-      ctx.beginPath();
-      frontPath(graticule);
-      ctx.strokeStyle = "hsl(36 20% 60% / 0.14)";
-      ctx.lineWidth = 0.6;
-      ctx.stroke();
-
-      ctx.beginPath();
-      frontPath(otherLand);
-      ctx.fillStyle = "hsl(36 16% 79%)";
-      ctx.fill();
-      ctx.strokeStyle = "hsl(34 14% 62%)";
-      ctx.lineWidth = 0.7;
-      ctx.stroke();
-
-      ctx.beginPath();
-      frontPath(visitedLand);
-      ctx.globalAlpha = 0.62;
-      ctx.fillStyle = primary;
-      ctx.fill();
-      ctx.globalAlpha = 0.9;
-      ctx.strokeStyle = primary;
-      ctx.lineWidth = 0.8;
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-
-      // Borders between countries, crisp but quieter than the coasts.
-      ctx.beginPath();
-      frontPath(borders);
-      ctx.strokeStyle = paper;
-      ctx.globalAlpha = 0.85;
-      ctx.lineWidth = 0.8;
-      ctx.stroke();
+      // Dots facing us, grouped by kind and by distance from the rim. Toward the
+      // rim they shrink and fade, which is what makes the globe read as round.
+      const [cl, cp] = [(-s.lambda * Math.PI) / 180, (-s.phi * Math.PI) / 180];
+      const [ux, uy, uz] = [Math.cos(cp) * Math.cos(cl), Math.cos(cp) * Math.sin(cl), Math.sin(cp)];
+      const groups = new Map<string, Path2D[]>();
+      for (const dot of grid) {
+        const facing = dot.x * ux + dot.y * uy + dot.z * uz;
+        if (facing <= 0) continue;
+        const [x, y] = front([dot.lon, dot.lat]) ?? [-1, -1];
+        if (x < -dotRadius || y < -dotRadius || x > width + dotRadius || y > height + dotRadius) continue;
+        const band = Math.min(RIM_BANDS - 1, Math.floor(facing * RIM_BANDS));
+        const near = (band + 0.5) / RIM_BANDS;
+        const radius = dotRadius * DOT_STYLES[dot.kind].size * (0.55 + 0.45 * near);
+        let paths = groups.get(dot.kind);
+        if (!paths) groups.set(dot.kind, (paths = Array.from({ length: RIM_BANDS }, () => new Path2D())));
+        paths[band].moveTo(x + radius, y);
+        paths[band].arc(x, y, radius, 0, Math.PI * 2);
+      }
+      for (const [kind, paths] of groups) {
+        const style = DOT_STYLES[kind];
+        ctx.fillStyle = style.color === "primary" ? primary : style.color;
+        paths.forEach((path, band) => {
+          const near = (band + 0.5) / RIM_BANDS;
+          ctx.globalAlpha = style.alpha * (kind === DotKind.ocean ? near : 0.35 + 0.65 * near);
+          ctx.fill(path);
+        });
+      }
       ctx.globalAlpha = 1;
 
       ctx.beginPath();
@@ -331,18 +305,6 @@ export function TravelGlobe() {
       ctx.stroke();
       ctx.globalAlpha = 1;
 
-      // Shade toward the rim so it reads as round.
-      const shade = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.2, cx, cy, R * 1.02);
-      shade.addColorStop(0, "rgb(255 255 255 / 0.18)");
-      shade.addColorStop(0.55, "rgb(255 255 255 / 0)");
-      shade.addColorStop(1, "rgb(70 52 25 / 0.2)");
-      ctx.beginPath();
-      frontPath({ type: "Sphere" });
-      ctx.fillStyle = shade;
-      ctx.fill();
-      ctx.strokeStyle = "hsl(36 18% 78%)";
-      ctx.lineWidth = 0.8;
-      ctx.stroke();
 
       // The shadow under the globe fades as it fills the frame.
       if (shadowRef.current) shadowRef.current.style.opacity = String(Math.max(0, 1 - (s.zoom - 1) * 2.5));
@@ -439,7 +401,7 @@ export function TravelGlobe() {
       sized.disconnect();
       motion.removeEventListener("change", onMotion);
     };
-  }, []);
+  }, [dots]);
 
   // Drag to spin, with a little momentum on release; pinch with two fingers to zoom.
   useEffect(() => {
@@ -561,7 +523,7 @@ export function TravelGlobe() {
           <canvas
             ref={canvasRef}
             role="img"
-            aria-label={`A turning globe with ${visitedIds.size} countries shaded and pins on ${cities.length} cities I've been to`}
+            aria-label={`A turning globe of dots with ${visitedCountries.length} countries in sage and pins on ${cities.length} cities I've been to`}
             className="relative block size-full rounded-[1.75rem]"
           />
 
