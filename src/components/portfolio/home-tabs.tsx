@@ -54,7 +54,8 @@ export function HomeTabs({ tabs }: { tabs: Tab[] }) {
         />
       </div>
 
-      <div className="relative">
+      {/* split:mt sets each tab's first line level with "Dreaming about" in the left column. */}
+      <div className="relative split:mt-[2.2rem]">
         {tabs.map((tab) => {
           const isLeaving = tab.id === leaving && tab.id !== active;
           return (

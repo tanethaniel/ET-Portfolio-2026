@@ -3,7 +3,7 @@ import type { Post } from "@/types/portfolio";
 
 export function WritingList({ posts }: { posts: Post[] }) {
   return (
-    <ul className="-mx-3">
+    <ul className="-mx-3 -mt-2.5">
       {posts.map((post) => (
         <li key={post.title}>
           <PostLink

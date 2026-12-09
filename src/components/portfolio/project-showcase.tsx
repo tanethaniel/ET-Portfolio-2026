@@ -61,7 +61,7 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
         <h2 className="text-[0.95rem] font-semibold tracking-tight text-foreground">
           Projects
         </h2>
-        <div role="radiogroup" aria-label="Project layout" className="flex items-center gap-0.5">
+        <div role="radiogroup" aria-label="Project layout" className="-my-2 flex items-center gap-0.5">
           {views.map(({ value, label, Icon }) => (
             <button
               key={value}
