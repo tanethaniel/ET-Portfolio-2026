@@ -30,7 +30,7 @@ const tabs = [
         <Section id="off-the-clock" title="Off the clock" className="pt-12">
           <PhotoStrip photos={photos} />
           <div className="mt-10">
-            <TravelGlobe dots={globeLand()} />
+            <TravelGlobe land={globeLand()} />
           </div>
         </Section>
       </>

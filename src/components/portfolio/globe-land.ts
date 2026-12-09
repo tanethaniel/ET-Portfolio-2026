@@ -4,21 +4,22 @@ import type { Feature } from "geojson";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import world from "world-atlas/countries-110m.json";
 import { visitedCountries } from "@/content/travel";
-import { DOT_STEP, DotKind, dotGrid } from "./globe-dots";
+import { DOT_STEP, dotGrid, type GlobeLand } from "./globe-dots";
 
 /**
- * What each globe dot covers, as one DotKind character per dot. It takes about
- * a second, so it runs once on the server while the page is built, and the
- * browser never loads the map.
+ * Which country each globe dot lies in, and which dots sit on a border. It
+ * takes a couple of seconds, so it runs once on the server while the page is
+ * built, and the browser never loads the map.
  */
-export function globeLand(): string {
+export function globeLand(): GlobeLand {
   const topology = world as unknown as Topology<{ countries: GeometryCollection }>;
-  const countries = topology.objects.countries.geometries.map((geometry, index) => {
+  const geometries = topology.objects.countries.geometries;
+  const countries = geometries.map((geometry, index) => {
     const shape = feature(topology, geometry) as Feature;
     const [[west, south], [east, north]] = geoBounds(shape);
     // A country crossing the antimeridian has west > east; check it everywhere.
     const box = west > east ? [-180, south, 180, north] : [west, south, east, north];
-    return { index, shape, box, visited: visitedCountries.includes(String(geometry.id)) };
+    return { index, shape, box };
   });
   const countryAt = (lon: number, lat: number) =>
     countries.find(
@@ -29,18 +30,26 @@ export function globeLand(): string {
   // another country. Only the country earlier in the list marks it, so each
   // border is one row of dots, not two.
   const reach = DOT_STEP * 0.6;
-  return dotGrid()
-    .map(([lon, lat]) => {
-      const country = countryAt(lon, lat);
-      if (!country) return DotKind.ocean;
+  const runs: number[] = [];
+  for (const [lon, lat] of dotGrid()) {
+    const country = countryAt(lon, lat);
+    let neighbour = -1;
+    if (country) {
       const across = reach / Math.max(Math.cos((lat * Math.PI) / 180), 0.2);
-      const neighbours = [[lon + across, lat], [lon - across, lat], [lon, lat + reach], [lon, lat - reach]];
-      const onBorder = neighbours.some(([x, y]) => {
+      for (const [x, y] of [[lon + across, lat], [lon - across, lat], [lon, lat + reach], [lon, lat - reach]]) {
         const other = countryAt(x, y);
-        return other && other.index > country.index;
-      });
-      if (onBorder) return DotKind.border;
-      return country.visited ? DotKind.visited : DotKind.land;
-    })
-    .join("");
+        if (other && other.index > country.index) {
+          neighbour = other.index;
+          break;
+        }
+      }
+    }
+    const index = country?.index ?? -1;
+    const at = runs.length - 3;
+    if (at >= 0 && runs[at] === index && runs[at + 1] === neighbour) runs[at + 2]++;
+    else runs.push(index, neighbour, 1);
+  }
+
+  const visited = geometries.flatMap((geometry, index) => (visitedCountries.includes(String(geometry.id)) ? [index] : []));
+  return { runs, visited };
 }
