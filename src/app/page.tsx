@@ -19,8 +19,7 @@ const tabs = [
     label: "About",
     content: (
       <>
-        {/* split:mt sets this line's baseline level with "Dreaming about" in the left column. */}
-        <p className="mb-6 text-[1.1rem] font-medium tracking-tight text-foreground split:mt-[2.2rem]">
+        <p className="mb-6 text-[1.1rem] font-medium tracking-tight text-foreground">
           Currently building <TextLink href={profile.building.url}>@{profile.building.company}</TextLink>
         </p>
         <IntroParagraphs className="space-y-4 leading-body text-muted-foreground" />
