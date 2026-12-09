@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
-import { BracketMarker } from "./bracket-marker";
 
 export interface IndexedSection {
   id: string;
@@ -17,7 +16,8 @@ export interface IndexedSection {
 const LINE = 96;
 
 /**
- * The case study's section list, fixed at the left. The current section is the
+ * The case study's section list, fixed at the left beside a hairline that
+ * fills in sage through the current section. The current section is the
  * last one whose top is above LINE, or the last section once the page is
  * scrolled to its end (a short final section never reaches that line).
  */
@@ -43,20 +43,22 @@ export function SectionIndex({ sections }: { sections: IndexedSection[] }) {
     };
   }, [sections]);
 
+  const currentIndex = sections.findIndex((section) => section.id === current);
+
   return (
     <nav aria-label="Sections" className="fixed top-[6.5rem] left-6 z-20 hidden text-[0.85rem] xl:block">
-      <ul className="space-y-2">
-        {sections.map(({ id, label }) => (
+      <ul>
+        {sections.map(({ id, label }, i) => (
           <li key={id}>
             <a
               href={`#${id}`}
-              aria-current={id === current ? "location" : undefined}
+              aria-current={i === currentIndex ? "location" : undefined}
               className={cn(
-                "flex gap-2 transition-colors hover:text-foreground",
-                id === current ? "text-foreground" : "text-faint",
+                "block border-l-2 py-1.5 pl-4 transition-colors duration-200 hover:text-foreground",
+                i <= currentIndex ? "border-primary" : "border-border",
+                i === currentIndex ? "text-foreground" : i < currentIndex ? "text-muted-foreground" : "text-faint",
               )}
             >
-              <BracketMarker active={id === current} />
               {label}
             </a>
           </li>
